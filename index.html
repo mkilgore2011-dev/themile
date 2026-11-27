@@ -1314,7 +1314,7 @@ function solunar(){
 const BANDS={
   FM:{lo:87.9,hi:107.9,step:0.2,dec:1,unit:'MHZ',label:'FM · MHZ',presets:[95.5,95.7,98.3,99.3,103.5],names:['KWYY','KCGM','KERM','KTGA','KRFX'],cur:95.5,
       ticks:()=>{const t=[];for(let i=0;i<=40;i++){const f=88+i*0.5;t.push([f,i%4===0?2:i%2===0?1:0,f])}return t}},
-  AM:{lo:530,hi:1700,step:10,dec:0,unit:'KC',label:'AM · KC',presets:[620,850,1030,1250,1450],names:['','','','',''],cur:850,
+  AM:{lo:530,hi:1700,step:10,dec:0,unit:'KC',label:'AM · KC',presets:[620,850,1030,1250,1490],names:['','','','','KGOS'],cur:850,
       ticks:()=>{const t=[],L=[550,600,700,800,1000,1200,1400,1600];for(let f=550;f<=1700;f+=10){if(L.includes(f))t.push([f,f===550?1.5:2,f/10]);else if(f%50===0)t.push([f,1,''])}return t}}};
 let band='FM',B=BANDS.FM;
 const rx=f=>250+500*(f-B.lo)/(B.hi-B.lo);
@@ -1346,7 +1346,8 @@ setBand('FM');rX=rT;setVol(2);
 var STREAMS={
   KWYY:'',  // 95.5 My Country, Casper (Townsquare)
   KCGM:['https://ice10.securenetsystems.net/KCGM957','https://ice9.securenetsystems.net/KCGM957'],  // 95.7 — SecureNet player streamdb9web.securenetsystems.net/v5/KCGM957
-  KERM:'',  // 98.3, Torrington
+  KERM:['https://ice23.securenetsystems.net/KERM','https://ice23.securenetsystems.net/KGOS'],  // 98.3, Torrington (myTuner lists KERM/KGOS together)
+  KGOS:'https://ice23.securenetsystems.net/KGOS',  // AM 1490 Cinch Country, Torrington
   KTGA:'https://ice6.securenetsystems.net/KTGA',  // 99.3 Big Foot 99, Saratoga
   KRFX:''   // 103.5 The Fox, Denver (iHeart)
 };
@@ -1361,12 +1362,12 @@ function rStatic(){try{if(rCtx)return;rCtx=new (window.AudioContext||window.webk
 const rCurve=lv=>Math.pow(lv,1.6);
 function rStop(el){if(el&&!el.paused)el.pause()}
 function radioAudio(){if(!rOn)return;
-  const pi=band==='FM'?B.presets.indexOf(rT):-1,call=pi>=0?B.names[pi]:'',list=call?[].concat(STREAMS[call]||[]).filter(Boolean):[],url=list.find(u=>!rTried.includes(u))||'',lv=vol/4,on=vol>0,bad=list.length>0&&!url;
+  const pi=B.presets.indexOf(rT),call=pi>=0?B.names[pi]:'',list=call?[].concat(STREAMS[call]||[]).filter(Boolean):[],url=list.find(u=>!rTried.includes(u))||'',lv=vol/4,on=vol>0,bad=list.length>0&&!url;
   if(url&&on){const el=(rGainM&&!rNoCors[url])?rAudM:rAud,other=el===rAud?rAudM:rAud;rStop(other);
     if(rCur!==url||rEl!==el){rCur=url;rEl=el;rPlaying=false;el.src=url}
     if(el.paused)el.play().catch(e=>{if(e&&e.name!=='AbortError'&&e.name!=='NotAllowedError')rFail(el)});
     rAud.volume=rCurve(lv);rAudM.volume=1;if(rGainM)rGainM.gain.setTargetAtTime(el===rAudM?rCurve(lv):0,rCtx.currentTime,.05);
-    if('mediaSession' in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:`${call} ${rT.toFixed(1)} FM`,artist:'Wyometer radio',artwork:[{src:'/icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}}
+    if('mediaSession' in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:`${call} ${rT.toFixed(B.dec)} ${band}`,artist:'Wyometer radio',artwork:[{src:'/icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}}
   else{rStop(rAud);rStop(rAudM);rPlaying=false}
   if(rCtx){if(rCtx.state==='suspended')rCtx.resume();const want=on&&!call?0.05*lv:0;rNoiseG.gain.setTargetAtTime(want,rCtx.currentTime,.08)}
   if(bad)$('rFreq').textContent=`${call} · ${rT.toFixed(B.dec)} ${B.unit} · NO SIGNAL`;else if(call&&!list.length&&on)$('rFreq').textContent=`${call} · ${rT.toFixed(B.dec)} ${B.unit} · STREAM COMING SOON`}

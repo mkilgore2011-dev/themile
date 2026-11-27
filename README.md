@@ -2,10 +2,12 @@
 
 Miracle Mile fishing conditions: a retro 1950s dashboard for the North Platte River below Kortes Dam, Wyoming.
 
-The whole site is one self-contained page, `index.html`.
+The site is a single self-contained page, `index.html`, plus icons, a social share image, a web app manifest, `robots.txt`, `sitemap.xml` and `vercel.json` (security and cache headers).
 
-## Cloudflare Pages settings
+## Deploying on Vercel
 
-- Framework preset: None
-- Build command: (leave blank)
-- Build output directory: `/`
+- Framework preset: Other
+- Build command: none
+- Output directory: `.` (the repo root)
+
+Add the custom domain `themile.fish` in the project's Domains settings.

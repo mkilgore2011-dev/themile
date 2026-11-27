@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="ch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdfdfd"/><stop offset=".2" stop-color="#c9cdd0"/><stop offset=".45" stop-color="#7d8489"/><stop offset=".6" stop-color="#eef0f1"/><stop offset=".82" stop-color="#9aa1a6"/><stop offset="1" stop-color="#e9ebec"/></linearGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f918b"/><stop offset="1" stop-color="#1f6964"/></linearGradient>
+    <filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="178" fill="url(#ch)"/>
+  <circle cx="256" cy="256" r="152" fill="#07090b"/>
+  <g stroke="#3ec8ff" stroke-width="10" stroke-linecap="round" filter="url(#gl)">
+    <path d="M150 314 L170 302 M138 256 h24 M150 198 l20 12 M193 152 l12 20 M256 136 v24 M319 152 l-12 20 M362 198 l-20 12 M374 256 h-24"/>
+  </g>
+  <path d="M362 314 L342 302" stroke="#ff2bd6" stroke-width="10" stroke-linecap="round" filter="url(#gl)"/>
+  <path d="M256 256 L338 176" stroke="#ff2bd6" stroke-width="12" stroke-linecap="round" filter="url(#gl)"/>
+  <circle cx="256" cy="256" r="22" fill="url(#ch)"/>
+  <path d="M210 340 q46 -28 92 0 q-46 28 -92 0z M302 340 l18 -14 v28z" fill="#ff2bd6" filter="url(#gl)"/>
+</svg>

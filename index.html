@@ -114,7 +114,6 @@ code{background:rgba(0,0,0,.25);padding:1px 6px;border-radius:5px;overflow-wrap:
 <main class="band">
   <header>
     <h1 class="sr">Miracle Mile fishing conditions · Wyometer</h1>
-    <span class="stamp" id="stamp">Waiting for first reading…</span>
   </header>
 
   <div class="shield">
@@ -1202,7 +1201,6 @@ function readouts(){
 
 function setWind(mph,gustMph){
   target=Math.max(0,+mph||0);const e={t:Date.now(),v:target};if(gustMph!=null&&isFinite(gustMph))e.g=Math.max(+gustMph,target);hist.push(e);readouts();
-  $('stamp').textContent='Updated '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'});
 }
 window.setWind=setWind;
 
@@ -2180,7 +2178,7 @@ async function pollTempest(){
     if(o.wind_direction!=null)setDirection(o.wind_direction);
     if(o.sea_level_pressure!=null)setPressure(o.sea_level_pressure*0.0295300);
     if(o.wind_avg!=null)setWind(Math.round(o.wind_avg*MS*10)/10,o.wind_gust!=null?o.wind_gust*MS:null);
-  }catch(e){$('stamp').textContent='Tempest unreachable, retrying'}
+  }catch(e){console.warn('Tempest unreachable, retrying',e)}
 }
 setRain(0,0);setLightning(0,null,null);setInterval(boltState,60000);compass();baroDial();solunar();showDate();sky();dayEvents();setInterval(()=>{solunar();showDate();sky();dayEvents();if(clOn)drawCal()},60000);scale();sim();setInterval(sim,1500);rvSim();setInterval(rvSim,15000);pollTempest();setInterval(pollTempest,TEMPEST.everyMs);requestAnimationFrame(frame);
 }

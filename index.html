@@ -1129,33 +1129,6 @@ code{background:rgba(0,0,0,.25);padding:1px 6px;border-radius:5px;overflow-wrap:
     </svg>
   </div>
 
-  <section class="readouts" aria-live="polite">
-    <div class="ro"><h2>Wind now</h2><span class="odo" id="oCur"></span><span class="unit" data-u>mph</span><p id="bft">—</p></div>
-    <div class="ro"><h2>Peak gust · last 10 min</h2><span class="odo sm" id="oGust"></span><span class="unit" data-u>mph</span></div>
-    <div class="ro"><h2>Average · last 10 min</h2><span class="odo sm" id="oAvg"></span><span class="unit" data-u>mph</span></div>
-    <div class="ro"><h2>Fishing today · solunar</h2><p class="big" id="solWord">—</p><p id="solMoon">—</p></div>
-  </section>
-
-  <div class="controls">
-    <div class="seg" role="group" aria-label="Units">
-      <button type="button" data-unit="mph" aria-pressed="true">mph</button>
-      <button type="button" data-unit="kn" aria-pressed="false">knots</button>
-      <button type="button" data-unit="kmh" aria-pressed="false">km/h</button>
-    </div>
-    <button type="button" class="chip" id="demo" aria-pressed="true">Demo wind on</button>
-    <div class="slide"><label for="man">Set wind</label><input id="man" type="range" min="0" max="60" step="0.5" value="0"><span id="manV" class="stamp">0 mph</span></div>
-  </div>
-  <p class="note">Showing simulated gusty wind for now. Drag “Set wind” to test the needle by hand.</p>
-
-  <details>
-    <summary>Connecting your Tempest station</summary>
-    <p>Station 164430 is built in. This hosted page can't call outside services, so it can't reach the Tempest API by itself. The gauge is built to take one number: when it runs somewhere that can fetch your station (your own site, say), call <code>setWind(mph)</code>, <code>setDirection(degrees)</code> <code>setPressure(inHg)</code> and <code>setTemperature(°F)</code> (and <code>setLocation(name)</code> once, with your station's name) with each new reading and the gauges follow. Direction is where the wind comes from, as Tempest reports it; the fish points the way it blows.</p>
-    <p>The fish above Fishometer rate today's fishing from the moon's phase, as solunar tables do: four fish within a day or so of a new or full moon, fewer as the moon nears its quarters. The river panel shows demo numbers for the North Platte below Kortes Dam until it is connected to Reclamation's Hydromet feed (flow, gage height and Kortes reservoir elevation); call <code>setRiver({cfs, gh, pool, live:true})</code>. Pressure is read as sea-level pressure in inches of mercury; the trend compares against up to three hours back. The redline starts at gale force, 39 mph. Wind categories use the Beaufort scale.</p>
-  </details>
-  <section class="about">
-    <h2>Miracle Mile fishing conditions</h2>
-    <p>Wyometer tracks conditions on the Miracle Mile, the blue-ribbon trout water of the North Platte River between Kortes Dam and Pathfinder Reservoir in Wyoming. Check the river flow below Kortes Dam, Seminoe, Kortes and Pathfinder reservoir levels, wind speed and direction, barometric pressure, rain and lightning, sunrise and sunset, and solunar major and minor feeding times before you head out.</p>
-  </section>
 </main>
 
 <script>
@@ -1164,7 +1137,7 @@ const U={mph:{f:1,max:60,major:10,minor:2,label:'MPH',name:'mph'},kn:{f:0.868976
 const BF=[[1,'Calm'],[4,'Light air'],[8,'Light breeze'],[13,'Gentle breeze'],[19,'Moderate breeze'],[25,'Fresh breeze'],[32,'Strong breeze'],[39,'Near gale'],[47,'Gale'],[55,'Strong gale'],[64,'Storm'],[Infinity,'Violent storm']];
 const X0=90,SPAN=820,CX=500,CY=372,TIPY=150,GALE=39;
 const xOf=v=>X0+SPAN*v/U[unit].max;
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id)||document.createElement('span');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let unit='mph',target=0,x=0,v=0,hist=[],demo=true,dirT=290,dirX=290,dv=0,pT=30,pX=30,pv=0,pHist=[];
 const PMIN=28.5,PMAX=31,PA=135;

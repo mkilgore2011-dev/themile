@@ -1370,29 +1370,29 @@ $('kTune').addEventListener('wheel',e=>{e.preventDefault();tune(rT+(e.deltaY<0?B
 $('kTune').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();tune(rT+B.step)}if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();tune(rT-B.step)}});
 setBand('FM');rX=rT;setVol(2);
 /* radio audio: real station streams on the FM presets, soft static in between.
-   Paste each station's direct stream address (https, MP3 or AAC) below; blank = static only. */
+   Paste each station's direct stream address (https, MP3 or AAC) below; a list is tried in order. Blank = no stream yet. */
 var STREAMS={
   KWYY:'',  // 95.5 My Country, Casper (Townsquare)
-  KCGM:'',  // 95.7
+  KCGM:['https://ice9.securenetsystems.net/KCGM957','https://ice.securenetsystems.net/KCGM957'],  // 95.7 — SecureNet player streamdb9web.securenetsystems.net/v5/KCGM957
   KERM:'',  // 98.3, Torrington
   KTGA:'',  // 99.3 Big Foot 99, Saratoga
   KRFX:''   // 103.5 The Fox, Denver (iHeart)
 };
-var rAud=new Audio();rAud.preload='none';var rOn=false,rCtx=null,rNoise=null,rNoiseG=null,rCur='',rErr='';
+var rAud=new Audio();rAud.preload='none';var rOn=false,rCtx=null,rNoise=null,rNoiseG=null,rCur='',rErr='',rTried=[];
 function rStatic(){try{if(rCtx)return;rCtx=new (window.AudioContext||window.webkitAudioContext)();const n=rCtx.createBuffer(1,rCtx.sampleRate*2,rCtx.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   rNoise=rCtx.createBufferSource();rNoise.buffer=n;rNoise.loop=true;const bp=rCtx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2400;bp.Q.value=.6;rNoiseG=rCtx.createGain();rNoiseG.gain.value=0;rNoise.connect(bp);bp.connect(rNoiseG);rNoiseG.connect(rCtx.destination);rNoise.start()}catch(e){}}
 function radioAudio(){if(!rOn)return;
-  const pi=band==='FM'?B.presets.indexOf(rT):-1,call=pi>=0?B.names[pi]:'',url=call?STREAMS[call]||'':'',lv=vol/4,on=vol>0,bad=url&&url===rErr;
-  if(url&&on&&!bad){if(rCur!==url){rCur=url;rAud.src=url}if(rAud.paused)rAud.play().catch(e=>{if(e&&e.name!=='AbortError'&&e.name!=='NotAllowedError'){rErr=url;radioAudio()}});rAud.volume=Math.pow(lv,1.6);
+  const pi=band==='FM'?B.presets.indexOf(rT):-1,call=pi>=0?B.names[pi]:'',list=call?[].concat(STREAMS[call]||[]).filter(Boolean):[],url=list.find(u=>!rTried.includes(u))||'',lv=vol/4,on=vol>0,bad=list.length>0&&!url;
+  if(url&&on&&!bad){if(rCur!==url){rCur=url;rAud.src=url}if(rAud.paused)rAud.play().catch(e=>{if(e&&e.name!=='AbortError'&&e.name!=='NotAllowedError'){rTried.push(url);rCur='';radioAudio()}});rAud.volume=Math.pow(lv,1.6);
     if('mediaSession' in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:`${call} ${rT.toFixed(1)} FM`,artist:'Wyometer radio',artwork:[{src:'/icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}}
   else if(!rAud.paused)rAud.pause();
   if(rCtx){if(rCtx.state==='suspended')rCtx.resume();const want=on&&!call?0.05*lv:0;rNoiseG.gain.setTargetAtTime(want,rCtx.currentTime,.08)}
-  if(bad)$('rFreq').textContent=`${call} · ${rT.toFixed(B.dec)} ${B.unit} · NO SIGNAL`;else if(call&&!url&&on)$('rFreq').textContent=`${call} · ${rT.toFixed(B.dec)} ${B.unit} · STREAM COMING SOON`}
-rAud.addEventListener('error',()=>{if(rCur){rErr=rCur;rCur='';radioAudio()}});
-rAud.addEventListener('playing',()=>{rErr=''});
+  if(bad)$('rFreq').textContent=`${call} · ${rT.toFixed(B.dec)} ${B.unit} · NO SIGNAL`;else if(call&&!list.length&&on)$('rFreq').textContent=`${call} · ${rT.toFixed(B.dec)} ${B.unit} · STREAM COMING SOON`}
+rAud.addEventListener('error',()=>{if(rCur){rTried.push(rCur);rCur='';radioAudio()}});
+rAud.addEventListener('playing',()=>{rTried=rTried.filter(u=>u!==rCur)});
 function radioWake(){if(!rOn){rOn=true;rStatic()}radioAudio()}
 ['kVol','kTune','rBand'].forEach(id=>$(id).addEventListener('click',radioWake));
-document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>{rErr='';radioWake()}));
+document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>{rTried=[];radioWake()}));
 document.querySelectorAll('.preset,#kVol,#kTune,#rBand').forEach(el=>el.addEventListener('keydown',e=>{if(['Enter',' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))setTimeout(radioWake,0)}));
 $('kVol').addEventListener('wheel',()=>setTimeout(radioWake,0));$('kTune').addEventListener('wheel',()=>setTimeout(radioWake,0));
 

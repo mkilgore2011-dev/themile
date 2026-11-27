@@ -2092,7 +2092,9 @@ $('man').addEventListener('input',e=>{setDemo(false);setWind(e.target.value)});
 try{const s=localStorage.getItem('windUnit');if(U[s]){unit=s;document.querySelectorAll('[data-unit]').forEach(o=>o.setAttribute('aria-pressed',o.dataset.unit===s))}}catch(e){}
 /* Tempest hookup: on the real site, set helperUrl to the helper service that holds the API key.
    The helper should return Tempest's /observations/station/{id} JSON (metric units). */
-const TEMPEST={stationId:164430,helperUrl:'',everyMs:60000};
+const TEMPEST={stationId:164430,everyMs:60000,
+  // live data comes from the site's own /api/tempest function (token stays on the server); off-site previews keep demo data
+  helperUrl:/(^|\.)themile\.fish$|\.vercel\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)?'/api/tempest':''};
 async function pollTempest(){
   if(!TEMPEST.helperUrl)return;
   try{

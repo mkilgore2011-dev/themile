@@ -392,7 +392,8 @@ code{background:rgba(0,0,0,.25);padding:1px 6px;border-radius:5px;overflow-wrap:
       <path d="M364 66 C430 58 560 60 636 62 L636 70 C560 66 430 66 364 72Z" fill="#fff" opacity=".06"/>
       <clipPath id="mirrorClip"><rect x="354" y="57" width="292" height="40" rx="20"/></clipPath>
       <g clip-path="url(#mirrorClip)"><g id="ticker" text-anchor="middle" font-family="Barlow Condensed,sans-serif"></g></g>
-      <g id="rosary" role="img" aria-label="Small cross hanging from the rear-view mirror"><title>Cross</title>
+      <g id="rosary" role="button" tabindex="0" aria-label="Cross: show Matthew 4:19" style="cursor:pointer"><title>Matthew 4:19</title>
+        <rect x="486" y="100" width="28" height="90" fill="transparent"/>
         <linearGradient id="crossG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset=".35" stop-color="#e8bf4a"/><stop offset=".7" stop-color="#a87a14"/><stop offset="1" stop-color="#f1d27a"/></linearGradient>
         <animateTransform attributeName="transform" type="rotate" values="-5 500 103;5 500 103;-5 500 103" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" dur="3.6s" repeatCount="indefinite"/>
         <circle cx="500" cy="103.5" r="2" fill="none" stroke="url(#crossG)" stroke-width="1.2"/>
@@ -584,6 +585,14 @@ code{background:rgba(0,0,0,.25);padding:1px 6px;border-radius:5px;overflow-wrap:
         <text x="684" y="343">to other fishermen</text>
         <text x="684" y="364">and limit your</text>
         <text x="684" y="387" fill="#ff2bd6" filter="url(#glow)" font-family="Righteous,sans-serif" font-weight="400" font-size="17">Backrowing Activity.</text></g>
+      </g>
+      <g id="verseWin" role="dialog" aria-label="Matthew 4:19" style="display:none;opacity:0;cursor:pointer"><title>Tap to close</title>
+        <rect x="586" y="176" width="196" height="232" rx="10" fill="#05080b" opacity=".95" stroke="url(#chromeBar)" stroke-width="2"/>
+        <rect x="592" y="182" width="184" height="220" rx="7" fill="none" stroke="#e8bf4a" stroke-width="1.5" opacity=".55"/>
+        <path d="M682.6 192 h2.8 v5 h4.2 v2.8 h-4.2 v9.6 h-2.8 v-9.6 h-4.2 v-2.8 h4.2z" fill="#e8bf4a"/>
+        <text x="684" y="226" text-anchor="middle" fill="#f1d27a" filter="url(#glow)" font-family="Righteous,sans-serif" font-size="19">MATTHEW 4:19</text>
+        <g fill="#e8f6ff" font-family="Barlow Condensed,sans-serif" font-weight="600" font-size="19" text-anchor="middle"><text x="684" y="268">He said to them,</text><text x="684" y="296">“Come after me,</text><text x="684" y="324">and I will make you</text><text x="684" y="352">fishers for men.”</text></g>
+        <text x="684" y="394" text-anchor="middle" fill="#3ec8ff" opacity=".8" font-family="Barlow Condensed,sans-serif" font-weight="600" font-size="11" letter-spacing="1">WORLD ENGLISH BIBLE</text>
       </g>
       <g id="baroGauge">
         <g transform="translate(875 212) scale(.5) translate(-500 -24)">
@@ -1821,6 +1830,10 @@ function hoot(){if(owlBusy)return;owlBusy=true;const O=$('owl'),WL=$('owlWL'),WR
     if(e<6600)requestAnimationFrame(st);else{O.style.display='none';PR.style.display='none';owlBusy=false;hootAlert();ic.setAttribute('fill','#3a3d40');ic.removeAttribute('filter')}};
   requestAnimationFrame(st)}
 act($('hootBtn'),hoot);
+/* cross: Matthew 4:19 */
+function verseShow(){const w=$('verseWin');clearTimeout(verseShow.t);w.style.transition='opacity .4s';w.style.display='';w.style.opacity='0';void w.getBoundingClientRect();w.style.opacity='1';
+  const hide=()=>{clearTimeout(verseShow.t);w.style.opacity='0';setTimeout(()=>{if(w.style.opacity==='0')w.style.display='none'},420)};verseShow.t=setTimeout(hide,12000);w.onclick=e=>{e.stopPropagation();hide()}}
+act($('rosary'),verseShow);
 /* forward / park / reverse */
 let gear='P',frK=-53;const GPOS={F:-106,P:-53,R:0};
 function driftShow(m){const w=$('driftWin');$('dmF').style.display=m==='R'?'none':'';$('dmR').style.display=m==='R'?'':'none';clearTimeout(driftShow.t);w.style.transition='opacity .35s';w.style.display='';w.style.opacity='0';void w.getBoundingClientRect();w.style.opacity='1';

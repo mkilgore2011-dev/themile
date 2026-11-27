@@ -1312,7 +1312,7 @@ function solunar(){
 }
 /* radio */
 const BANDS={
-  FM:{lo:87.9,hi:107.9,step:0.2,dec:1,unit:'MHZ',label:'FM · MHZ',presets:[95.5,95.7,98.3,99.3,103.5],names:['KWYY','KCGM','KERM','KTGA','KRFX'],cur:95.5,
+  FM:{lo:87.9,hi:107.9,step:0.2,dec:1,unit:'MHZ',label:'FM · MHZ',presets:[89.1,95.7,98.3,99.3,103.5],names:['KLOV','KCGM','KERM','KTGA','KRFX'],cur:89.1,
       ticks:()=>{const t=[];for(let i=0;i<=40;i++){const f=88+i*0.5;t.push([f,i%4===0?2:i%2===0?1:0,f])}return t}},
   AM:{lo:530,hi:1700,step:10,dec:0,unit:'KC',label:'AM · KC',presets:[620,850,1030,1250,1490],names:['','','','','KGOS'],cur:850,
       ticks:()=>{const t=[],L=[550,600,700,800,1000,1200,1400,1600];for(let f=550;f<=1700;f+=10){if(L.includes(f))t.push([f,f===550?1.5:2,f/10]);else if(f%50===0)t.push([f,1,''])}return t}}};
@@ -1344,7 +1344,7 @@ setBand('FM');rX=rT;setVol(2);
 /* radio audio: real station streams on the FM presets, soft static in between.
    Paste each station's direct stream address (https, MP3 or AAC) below; a list is tried in order. Blank = no stream yet. */
 var STREAMS={
-  KWYY:'',  // 95.5 My Country, Casper (Townsquare)
+  KLOV:['https://maestro.emfcdn.com/stream_for/k-love/web/aac','https://maestro.emfcdn.com/stream_for/k-love/tunein/aac'],  // K-LOVE, heard on 89.1 (KLWC) in Casper
   KCGM:['https://ice10.securenetsystems.net/KCGM957','https://ice9.securenetsystems.net/KCGM957'],  // 95.7 — SecureNet player streamdb9web.securenetsystems.net/v5/KCGM957
   KERM:['https://ice23.securenetsystems.net/KERM','https://ice23.securenetsystems.net/KGOS'],  // 98.3, Torrington (myTuner lists KERM/KGOS together)
   KGOS:'https://ice23.securenetsystems.net/KGOS',  // AM 1490 Cinch Country, Torrington

@@ -1386,8 +1386,8 @@ function radioAudio(){if(!rOn)return;
   if(url&&on&&!bad){if(rCur!==url){rCur=url;rAud.src=url}if(rAud.paused)rAud.play().catch(e=>{if(e&&e.name!=='AbortError'&&e.name!=='NotAllowedError'){rErr=url;radioAudio()}});rAud.volume=Math.pow(lv,1.6);
     if('mediaSession' in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:`${call} ${rT.toFixed(1)} FM`,artist:'Wyometer radio',artwork:[{src:'/icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}}
   else if(!rAud.paused)rAud.pause();
-  if(rCtx){if(rCtx.state==='suspended')rCtx.resume();const want=on&&!(url&&!bad)?0.05*lv:0;rNoiseG.gain.setTargetAtTime(want,rCtx.currentTime,.08)}
-  if(bad)$('rFreq').textContent=`${call} · ${rT.toFixed(B.dec)} ${B.unit} · NO SIGNAL`}
+  if(rCtx){if(rCtx.state==='suspended')rCtx.resume();const want=on&&!call?0.05*lv:0;rNoiseG.gain.setTargetAtTime(want,rCtx.currentTime,.08)}
+  if(bad)$('rFreq').textContent=`${call} · ${rT.toFixed(B.dec)} ${B.unit} · NO SIGNAL`;else if(call&&!url&&on)$('rFreq').textContent=`${call} · ${rT.toFixed(B.dec)} ${B.unit} · STREAM COMING SOON`}
 rAud.addEventListener('error',()=>{if(rCur){rErr=rCur;rCur='';radioAudio()}});
 rAud.addEventListener('playing',()=>{rErr=''});
 function radioWake(){if(!rOn){rOn=true;rStatic()}radioAudio()}

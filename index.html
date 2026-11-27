@@ -1429,7 +1429,7 @@ let rvT=530,rvX=530,rvV=0,rvHist=[],rvLive=false;
 function setRiver(o){
   if(o.cfs!=null&&isFinite(o.cfs)){rvT=+o.cfs;const now=Date.now();rvHist.push({t:now,v:rvT});rvHist=rvHist.filter(h=>now-h.t<86400000);
     $('rvCfs').innerHTML=`${Math.round(rvT).toLocaleString()} <tspan font-size="22">CFS</tspan>`;
-    const ch=rvT-rvHist[0].v;$('rvChg').textContent=`${ch>0?'▲ +':ch<0?'▼ ':''}${Math.round(ch)} CFS`}
+    const ch=(o.chg!=null&&isFinite(o.chg))?+o.chg:rvT-rvHist[0].v;$('rvChg').textContent=`${ch>0?'▲ +':ch<0?'▼ −':''}${Math.abs(Math.round(ch))} CFS`}
   if(o.gh!=null&&isFinite(o.gh))$('rvGh').textContent=`${(+o.gh).toFixed(2)} FT`;
   if(o.pool!=null&&isFinite(o.pool))$('rvPool').textContent=`${(+o.pool).toFixed(1)} FT`;
   if(o.live){rvLive=true;$('rvSrc').textContent='LIVE · USBR HYDROMET';$('rvSrc').setAttribute('fill','#3ec8ff')}
@@ -1466,6 +1466,14 @@ function showTanks(){RES.forEach((r,i)=>{const pc=Math.min(r.af/r.cap*100,100);$
 function setReservoirs(list,label){list.forEach((o,i)=>{if(RES[i])Object.assign(RES[i],o)});showTanks();if(label){$('resSrc').textContent=label;$('resSrc').setAttribute('fill','#3ec8ff')}}
 window.setReservoirs=setReservoirs;
 drawTanks();$('resSrc').textContent='USBR · AS OF NOV 1, 2026';
+/* live river + reservoirs from the site's /api/river function (USBR Hydromet); previews keep demo data */
+const RIVER_URL=/(^|\.)themile\.fish$|\.vercel\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)?'/api/river':'';
+async function pollRiver(){if(!RIVER_URL)return;try{const r=await fetch(RIVER_URL);if(!r.ok)throw new Error(r.status);const j=await r.json();
+  if(j.river&&j.river.cfs!=null)setRiver({cfs:j.river.cfs,chg:j.river.chg24,gh:j.river.gh,pool:j.river.pool,live:true});
+  if(j.reservoirs){const upd=j.reservoirs.map(x=>{const o={};if(x.af!=null)o.af=x.af;if(x.el!=null)o.el=x.el;return o});
+    if(upd.some(o=>o.af!=null))setReservoirs(upd,j.kind==='daily'?'LIVE · USBR DAILY':'LIVE · USBR HYDROMET')}
+}catch(e){console.warn('USBR data unavailable, keeping last values',e)}}
+pollRiver();setInterval(pollRiver,10*60*1000);
 let rvBase=530;
 function rvSim(){if(rvLive)return;rvBase+=(Math.random()-.5)*2+(530-rvBase)*0.05;setRiver({cfs:rvBase,gh:2.80+(rvBase-500)*0.0012,pool:6141.77})}
 let roadT=0;

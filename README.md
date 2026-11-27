@@ -17,6 +17,10 @@ Set these under **Vercel → Project → Settings → Environment Variables**, t
 
 The page uses live data only on themile.fish, *.vercel.app and localhost; anywhere else (such as a preview copy) it runs on demo data.
 
+## Live river flow and reservoirs
+
+`api/river.js` reads the Bureau of Reclamation's Hydromet system (no key needed): flow and gage height for the North Platte below Kortes (station `KOWY`), Kortes pool elevation (`KORR`), and storage/elevation for Seminoe (`SEMR`), Kortes and Pathfinder (`PATR`). It uses the 15-minute real-time values, falling back to daily values, and Vercel caches the result for 10 minutes. The page asks for it every 10 minutes on themile.fish, *.vercel.app and localhost.
+
 ## Deploying on Vercel
 
 - Framework preset: Other

@@ -1378,18 +1378,36 @@ var STREAMS={
   KTGA:'',  // 99.3 Big Foot 99, Saratoga
   KRFX:''   // 103.5 The Fox, Denver (iHeart)
 };
-var rAud=new Audio();rAud.preload='none';var rOn=false,rCtx=null,rNoise=null,rNoiseG=null,rCur='',rErr='',rTried=[];
+/* two players: rAudM is metered through Web Audio (needs the stream to allow cross-origin reads);
+   rAud is the plain fallback when a stream doesn't allow that (it plays, but the VU meters are simulated) */
+var rAud=new Audio();rAud.preload='none';var rAudM=new Audio();rAudM.preload='none';rAudM.crossOrigin='anonymous';
+var rOn=false,rCtx=null,rNoise=null,rNoiseG=null,rGainM=null,rAnL=null,rAnR=null,rBuf=null,rCur='',rEl=null,rTried=[],rNoCors={},rPlaying=false;
 function rStatic(){try{if(rCtx)return;rCtx=new (window.AudioContext||window.webkitAudioContext)();const n=rCtx.createBuffer(1,rCtx.sampleRate*2,rCtx.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-  rNoise=rCtx.createBufferSource();rNoise.buffer=n;rNoise.loop=true;const bp=rCtx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2400;bp.Q.value=.6;rNoiseG=rCtx.createGain();rNoiseG.gain.value=0;rNoise.connect(bp);bp.connect(rNoiseG);rNoiseG.connect(rCtx.destination);rNoise.start()}catch(e){}}
+  rNoise=rCtx.createBufferSource();rNoise.buffer=n;rNoise.loop=true;const bp=rCtx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2400;bp.Q.value=.6;rNoiseG=rCtx.createGain();rNoiseG.gain.value=0;rNoise.connect(bp);bp.connect(rNoiseG);rNoiseG.connect(rCtx.destination);rNoise.start();
+  const src=rCtx.createMediaElementSource(rAudM),sp=rCtx.createChannelSplitter(2);rGainM=rCtx.createGain();rGainM.gain.value=0;src.connect(rGainM);rGainM.connect(rCtx.destination);
+  rAnL=rCtx.createAnalyser();rAnR=rCtx.createAnalyser();rAnL.fftSize=rAnR.fftSize=1024;rBuf=new Float32Array(1024);src.connect(sp);sp.connect(rAnL,0);sp.connect(rAnR,1)}catch(e){rGainM=null}}
+const rCurve=lv=>Math.pow(lv,1.6);
+function rStop(el){if(el&&!el.paused)el.pause()}
 function radioAudio(){if(!rOn)return;
   const pi=band==='FM'?B.presets.indexOf(rT):-1,call=pi>=0?B.names[pi]:'',list=call?[].concat(STREAMS[call]||[]).filter(Boolean):[],url=list.find(u=>!rTried.includes(u))||'',lv=vol/4,on=vol>0,bad=list.length>0&&!url;
-  if(url&&on&&!bad){if(rCur!==url){rCur=url;rAud.src=url}if(rAud.paused)rAud.play().catch(e=>{if(e&&e.name!=='AbortError'&&e.name!=='NotAllowedError'){rTried.push(url);rCur='';radioAudio()}});rAud.volume=Math.pow(lv,1.6);
+  if(url&&on){const el=(rGainM&&!rNoCors[url])?rAudM:rAud,other=el===rAud?rAudM:rAud;rStop(other);
+    if(rCur!==url||rEl!==el){rCur=url;rEl=el;rPlaying=false;el.src=url}
+    if(el.paused)el.play().catch(e=>{if(e&&e.name!=='AbortError'&&e.name!=='NotAllowedError')rFail(el)});
+    rAud.volume=rCurve(lv);rAudM.volume=1;if(rGainM)rGainM.gain.setTargetAtTime(el===rAudM?rCurve(lv):0,rCtx.currentTime,.05);
     if('mediaSession' in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:`${call} ${rT.toFixed(1)} FM`,artist:'Wyometer radio',artwork:[{src:'/icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}}
-  else if(!rAud.paused)rAud.pause();
+  else{rStop(rAud);rStop(rAudM);rPlaying=false}
   if(rCtx){if(rCtx.state==='suspended')rCtx.resume();const want=on&&!call?0.05*lv:0;rNoiseG.gain.setTargetAtTime(want,rCtx.currentTime,.08)}
   if(bad)$('rFreq').textContent=`${call} · ${rT.toFixed(B.dec)} ${B.unit} · NO SIGNAL`;else if(call&&!list.length&&on)$('rFreq').textContent=`${call} · ${rT.toFixed(B.dec)} ${B.unit} · STREAM COMING SOON`}
-rAud.addEventListener('error',()=>{if(rCur){rTried.push(rCur);rCur='';radioAudio()}});
-rAud.addEventListener('playing',()=>{rTried=rTried.filter(u=>u!==rCur)});
+function rFail(el){if(!rCur||el!==rEl)return;rPlaying=false;
+  if(el===rAudM&&!rNoCors[rCur])rNoCors[rCur]=true;   // stream refuses cross-origin reads: replay it unmetered
+  else rTried.push(rCur);
+  rCur='';radioAudio()}
+rAudM.addEventListener('error',()=>{if(rEl===rAudM)rFail(rAudM)});
+rAud.addEventListener('error',()=>{if(rEl===rAud)rFail(rAud)});
+[rAud,rAudM].forEach(el=>{el.addEventListener('playing',()=>{if(el===rEl){rPlaying=true;rTried=rTried.filter(u=>u!==rCur)}});el.addEventListener('pause',()=>{if(el===rEl)rPlaying=false});el.addEventListener('waiting',()=>{if(el===rEl)rPlaying=false})});
+/* real VU levels from the metered stream, in VU dB (0 VU ≈ -18 dBFS) */
+function rMeter(){if(!(rPlaying&&rEl===rAudM&&rAnL))return null;const lv=[rAnL,rAnR].map(a=>{a.getFloatTimeDomainData(rBuf);let s=0;for(let i=0;i<rBuf.length;i++)s+=rBuf[i]*rBuf[i];const rms=Math.sqrt(s/rBuf.length);return rms>0?20*Math.log10(rms)+18:-60});
+  return lv.map(d=>Math.max(-40,Math.min(3,d+(vol-4)*3)))}
 function radioWake(){if(!rOn){rOn=true;rStatic()}radioAudio()}
 ['kVol','kTune','rBand'].forEach(id=>$(id).addEventListener('click',radioWake));
 document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>{rTried=[];radioWake()}));
@@ -1420,8 +1438,10 @@ let vuT=[-40,-40],vuX=[-52,-52],vuV=[0,0],vuExt=false,vuNext=0;
 function setVU(l,r){vuExt=true;vuT=[l,r]}
 window.setVU=setVU;
 function vuSim(now){
-  if(vuExt||now<vuNext)return;vuNext=now+90+Math.random()*80;
-  if(vol===0){vuT=[-40,-40];return}
+  if(vuExt)return;const m=typeof rMeter==='function'?rMeter():null;if(m){vuT=m;return}
+  if(now<vuNext)return;vuNext=now+90+Math.random()*80;
+  if(vol===0||(typeof rOn!=='undefined'&&rOn&&!rPlaying&&!(rCtx&&rNoiseG&&rNoiseG.gain.value>0.001))){vuT=[-40,-40];return}
+  if(typeof rOn!=='undefined'&&rOn&&!rPlaying){const b=-24+vol*1.5+(Math.random()-.5)*3;vuT=[b,b+(Math.random()-.5)];return}
   const base=-14+vol*3.2+(Math.random()-.5)*8+(Math.random()<.12?5:0),sp=(Math.random()-.5)*3;
   vuT=[base+sp,base-sp];
 }

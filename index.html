@@ -1353,12 +1353,12 @@ function radioScale(){let g='';for(const [f,lv,lab] of B.ticks()){const x=rx(f);
   $('rScale').innerHTML=g;$('rBandLbl').textContent=B.label}
 function tune(f){const k=Math.pow(10,B.dec);rT=Math.round(Math.min(Math.max(f,B.lo),B.hi)*k)/k;B.cur=rT;const pi=B.presets.indexOf(rT),nm=pi>=0?B.names[pi]:'';$('rFreq').textContent=`${nm?nm+' · ':''}${rT.toFixed(B.dec)} ${B.unit}`;
   document.querySelectorAll('.preset').forEach(b=>{const on=B.presets[+b.dataset.i]===rT;b.setAttribute('transform',on?'translate(0 4)':'');b.querySelector('.cap').setAttribute('fill',on?'#a9afb3':'url(#rBtn)')});
-  $('kTuneR').setAttribute('transform',`rotate(${(rT-B.lo)/(B.hi-B.lo)*300-150} 888 135)`)}
+  $('kTuneR').setAttribute('transform',`rotate(${(rT-B.lo)/(B.hi-B.lo)*300-150} 888 135)`);if(typeof radioAudio==='function')radioAudio()}
 function presetLabels(){document.querySelectorAll('.preset').forEach(b=>{const i=+b.dataset.i,nm=B.names[i];const t=b.querySelector('.plab');t.textContent=nm||String(i+1);t.setAttribute('font-size',nm?'17':'16');b.setAttribute('aria-label',nm?`Preset ${i+1}: ${nm} ${B.presets[i]}`:`Preset ${i+1}`)})}
 function setBand(b){band=b;B=BANDS[b];rX=B.lo;rv=0;radioScale();presetLabels();tune(B.cur);
   ['AM','FM'].forEach(n=>{const on=n===b;$('bd'+n).setAttribute('fill',on?'#3ec8ff':'#5a6064');$('bd'+n).setAttribute('filter',on?'url(#glow)':'');$('bdLed'+n).setAttribute('fill',on?'#ff2bd6':'#3a3d40')});
   $('rBand').setAttribute('aria-label',`Band: ${b}. Press to switch`)}
-function setVol(v){vol=Math.min(Math.max(v,0),4);$('kVolR').setAttribute('transform',`rotate(${vol*60-120} 112 135)`);const on=vol>0;$('rGlow').setAttribute('opacity',on?(0.03+vol*0.04).toFixed(2):'0');$('rDial').setAttribute('opacity',on?'1':'.18');$('kVol').setAttribute('aria-valuetext',on?`Volume ${vol} of 4`:'Off');if(typeof vuLights==='function')vuLights()}
+function setVol(v){vol=Math.min(Math.max(v,0),4);$('kVolR').setAttribute('transform',`rotate(${vol*60-120} 112 135)`);const on=vol>0;$('rGlow').setAttribute('opacity',on?(0.03+vol*0.04).toFixed(2):'0');$('rDial').setAttribute('opacity',on?'1':'.18');$('kVol').setAttribute('aria-valuetext',on?`Volume ${vol} of 4`:'Off');if(typeof vuLights==='function')vuLights();if(typeof radioAudio==='function')radioAudio()}
 const act=(el,fn)=>{el.addEventListener('click',fn);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn(e)}})};
 document.querySelectorAll('.preset').forEach(b=>act(b,()=>tune(B.presets[+b.dataset.i])));
 act($('rBand'),()=>setBand(band==='FM'?'AM':'FM'));
@@ -1369,6 +1369,33 @@ act($('kTune'),e=>{let up=true;if(e.clientX!=null&&e.type==='click'){const r=$('
 $('kTune').addEventListener('wheel',e=>{e.preventDefault();tune(rT+(e.deltaY<0?B.step:-B.step))},{passive:false});
 $('kTune').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();tune(rT+B.step)}if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();tune(rT-B.step)}});
 setBand('FM');rX=rT;setVol(2);
+/* radio audio: real station streams on the FM presets, soft static in between.
+   Paste each station's direct stream address (https, MP3 or AAC) below; blank = static only. */
+var STREAMS={
+  KWYY:'',  // 95.5 My Country, Casper (Townsquare)
+  KCGM:'',  // 95.7
+  KERM:'',  // 98.3, Torrington
+  KTGA:'',  // 99.3 Big Foot 99, Saratoga
+  KRFX:''   // 103.5 The Fox, Denver (iHeart)
+};
+var rAud=new Audio();rAud.preload='none';var rOn=false,rCtx=null,rNoise=null,rNoiseG=null,rCur='',rErr='';
+function rStatic(){try{if(rCtx)return;rCtx=new (window.AudioContext||window.webkitAudioContext)();const n=rCtx.createBuffer(1,rCtx.sampleRate*2,rCtx.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  rNoise=rCtx.createBufferSource();rNoise.buffer=n;rNoise.loop=true;const bp=rCtx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2400;bp.Q.value=.6;rNoiseG=rCtx.createGain();rNoiseG.gain.value=0;rNoise.connect(bp);bp.connect(rNoiseG);rNoiseG.connect(rCtx.destination);rNoise.start()}catch(e){}}
+function radioAudio(){if(!rOn)return;
+  const pi=band==='FM'?B.presets.indexOf(rT):-1,call=pi>=0?B.names[pi]:'',url=call?STREAMS[call]||'':'',lv=vol/4,on=vol>0,bad=url&&url===rErr;
+  if(url&&on&&!bad){if(rCur!==url){rCur=url;rAud.src=url}if(rAud.paused)rAud.play().catch(e=>{if(e&&e.name!=='AbortError'&&e.name!=='NotAllowedError'){rErr=url;radioAudio()}});rAud.volume=Math.pow(lv,1.6);
+    if('mediaSession' in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:`${call} ${rT.toFixed(1)} FM`,artist:'Wyometer radio',artwork:[{src:'/icon-512.png',sizes:'512x512',type:'image/png'}]})}catch(e){}}
+  else if(!rAud.paused)rAud.pause();
+  if(rCtx){if(rCtx.state==='suspended')rCtx.resume();const want=on&&!(url&&!bad)?0.05*lv:0;rNoiseG.gain.setTargetAtTime(want,rCtx.currentTime,.08)}
+  if(bad)$('rFreq').textContent=`${call} · ${rT.toFixed(B.dec)} ${B.unit} · NO SIGNAL`}
+rAud.addEventListener('error',()=>{if(rCur){rErr=rCur;rCur='';radioAudio()}});
+rAud.addEventListener('playing',()=>{rErr=''});
+function radioWake(){if(!rOn){rOn=true;rStatic()}radioAudio()}
+['kVol','kTune','rBand'].forEach(id=>$(id).addEventListener('click',radioWake));
+document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>{rErr='';radioWake()}));
+document.querySelectorAll('.preset,#kVol,#kTune,#rBand').forEach(el=>el.addEventListener('keydown',e=>{if(['Enter',' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))setTimeout(radioWake,0)}));
+$('kVol').addEventListener('wheel',()=>setTimeout(radioWake,0));$('kTune').addEventListener('wheel',()=>setTimeout(radioWake,0));
+
 document.querySelector('.shield svg').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();if((e.clientY-r.top)/r.height<0.55&&!sat.on&&!reduce)satLaunch()});
 /* VU meters */
 const VA=48,VPX=220,VPY=262;

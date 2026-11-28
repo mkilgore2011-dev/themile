@@ -343,6 +343,9 @@ code{background:rgba(0,0,0,.25);padding:1px 6px;border-radius:5px;overflow-wrap:
           </g>
         </g>
       </g>
+      <defs><g id="flake"><path d="M0 -1 V1 M-.866 -.5 L.866 .5 M-.866 .5 L.866 -.5" stroke="#fff" stroke-width=".22" stroke-linecap="round"/><path d="M0 -1 l-.18 -.0 M0 -.62 l-.2 -.16 M0 -.62 l.2 -.16" stroke="#fff" stroke-width=".12" transform="rotate(0)"/><circle r=".22" fill="#fff"/></g></defs>
+      <g id="snowFall" clip-path="url(#glass)" pointer-events="none"></g>
+      <g id="snowGlass" clip-path="url(#glass)" pointer-events="none"></g>
       <g id="wipers" clip-path="url(#glass)">
         <g id="wp0" transform="rotate(-90 300 356)">
           <line x1="300" y1="356" x2="300" y2="140" stroke="#15171a" stroke-width="4" stroke-linecap="round"/>
@@ -1292,7 +1295,7 @@ function showTemp(){if(tempF==null)return;$('tempTxt').textContent=unit==='kmh'?
 function setTemperature(f){tempF=+f;showTemp()}
 window.setTemperature=setTemperature;
 let ltLast=null;
-function setConditions(t){const v=String(t||'').trim().toUpperCase().slice(0,24),el=$('condTxt');el.textContent=v||'—';el.setAttribute('font-size',v.length>18?'15':v.length>14?'17':'20');el.removeAttribute('textLength');try{if(el.getComputedTextLength&&el.getComputedTextLength()>180){el.setAttribute('textLength','180');el.setAttribute('lengthAdjust','spacingAndGlyphs')}}catch(e){}}
+function setConditions(t){if(typeof setSnow==='function'&&!(typeof snowOverride!=='undefined'&&snowOverride))setSnow(snowLevel(t));const v=String(t||'').trim().toUpperCase().slice(0,24),el=$('condTxt');el.textContent=v||'—';el.setAttribute('font-size',v.length>18?'15':v.length>14?'17':'20');el.removeAttribute('textLength');try{if(el.getComputedTextLength&&el.getComputedTextLength()>180){el.setAttribute('textLength','180');el.setAttribute('lengthAdjust','spacingAndGlyphs')}}catch(e){}}
 window.setConditions=setConditions;
 function setRain(dayIn,rateInHr){if(dayIn!=null)$('rainDay').textContent=`${(+dayIn).toFixed(2)} IN`;if(rateInHr!=null)$('rainRate').textContent=`${(+rateInHr).toFixed(2)} IN/HR`}
 function setLightning(count3h,lastMi,lastEpochSec){
@@ -1934,6 +1937,38 @@ function clockTick(){const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',
   $('ckH').setAttribute('transform',`rotate(${(h+m/60)*30} 322 366)`);$('ckM').setAttribute('transform',`rotate(${(m+sec/60)*6} 322 366)`);$('ckS').setAttribute('transform',`rotate(${sec*6} 322 366)`);
   $('clock').setAttribute('aria-label',`Clock: ${((+p.hour+11)%12)+1}:${String(m).padStart(2,'0')} ${+p.hour<12?'AM':'PM'} Mountain time`)}
 clockTick();setInterval(clockTick,1000);
+/* snow on the windshield, driven by Tempest conditions: possible = a few flakes now and then, likely = more, snow = lots.
+   Flakes fall in the scene, some fly at the glass, stick, slowly melt, and the wipers clear them. */
+let snowLvl=0,snowAir=[],snowStuck=[],snowFly=[],snowAcc=0,snowBurst=0,wipPrevA=-90;
+function snowLevel(t){t=String(t||'').toLowerCase();if(!/snow|flurr|wintry|sleet/.test(t))return 0;if(/possible|chance|slight/.test(t))return 1;if(/likely/.test(t))return 2;return 3}
+function setSnow(l){snowLvl=Math.max(0,Math.min(3,+l||0));if(!snowLvl){snowAir=[];snowFly=[]}}
+window.setSnow=setSnow;
+try{const q=new URLSearchParams(location.search).get('snow');if(q)setTimeout(()=>{setSnow(+q);snowOverride=true},0)}catch(e){}
+var snowOverride=false;
+function snow(dt){
+  if(!snowLvl&&!snowStuck.length&&!snowAir.length&&!snowFly.length)return;
+  const now=performance.now(),airN=[0,14,36,80][snowLvl],hitRate=[0,0.25,1.2,4][snowLvl];
+  // falling flakes in the scene
+  while(snowAir.length<airN)snowAir.push({x:Math.random()*1000,y:-10-Math.random()*360,r:.8+Math.random()*1.8,v:.02+Math.random()*.035,ph:Math.random()*6});
+  if(snowAir.length>airN)snowAir.length=airN;
+  // flakes flying at the glass ("possible" comes in little bursts)
+  if(snowLvl){let rate=hitRate;if(snowLvl===1){if(now>snowBurst+9000+Math.random()*4000)snowBurst=now;rate=now-snowBurst<2200?1.4:0}
+    snowAcc+=rate*dt/1000;while(snowAcc>=1){snowAcc--;snowFly.push({x:120+Math.random()*760,y:70+Math.random()*270,t:0,d:450+Math.random()*450,s:2.6+Math.random()*4.2,rot:Math.random()*60})}}
+  let g='';
+  for(const f of snowAir){f.y+=f.v*dt*(.8+f.r*.3);f.x+=Math.sin(now/900+f.ph)*.25+.04*dt*(typeof target!=='undefined'?Math.min(target,40)/40:0);if(f.y>370){f.y=-8;f.x=Math.random()*1000}if(f.x>1010)f.x=-10;
+    g+=`<circle cx="${f.x.toFixed(1)}" cy="${f.y.toFixed(1)}" r="${f.r.toFixed(2)}" fill="#fff" opacity="${(.45+f.r*.18).toFixed(2)}"/>`}
+  $('snowFall').innerHTML=g;g='';
+  for(let i=snowFly.length-1;i>=0;i--){const f=snowFly[i];f.t+=dt;const u=f.t/f.d;
+    if(u>=1){snowStuck.push({x:f.x,y:f.y,s:f.s,rot:f.rot,born:now,life:7000+Math.random()*7000});snowFly.splice(i,1);continue}
+    const sc=f.s*(.15+.85*u*u);g+=`<circle cx="${f.x.toFixed(1)}" cy="${f.y.toFixed(1)}" r="${(sc*.55).toFixed(2)}" fill="#fff" opacity="${(.5+.4*u).toFixed(2)}"/>`}
+  // wipers sweep stuck flakes off
+  const wa=typeof wipPh!=='undefined'?-90+106*(0.5-0.5*Math.cos(wipPh)):-90,lo=Math.min(wipPrevA,wa)-1,hi=Math.max(wipPrevA,wa)+1;wipPrevA=wa;
+  if(hi-lo>1.5)snowStuck=snowStuck.filter(f=>{for(const px of [300,640]){const dx=f.x-px,dy=f.y-356,r=Math.hypot(dx,dy),phi=Math.atan2(dx,-dy)*180/Math.PI;if(r>50&&r<232&&phi>=lo&&phi<=hi)return false}return true});
+  if(snowStuck.length>260)snowStuck.splice(0,snowStuck.length-260);
+  for(let i=snowStuck.length-1;i>=0;i--){const f=snowStuck[i],a=(now-f.born)/f.life;if(a>=1){snowStuck.splice(i,1);continue}
+    const melt=a<.6?1:1-(a-.6)/.4,sz=f.s*(a<.6?1:.6+.4*melt);
+    g+=`<use href="#flake" transform="translate(${f.x.toFixed(1)} ${f.y.toFixed(1)}) rotate(${f.rot.toFixed(0)}) scale(${sz.toFixed(2)})" opacity="${(.9*melt).toFixed(2)}"/>`+(a>.55?`<circle cx="${f.x.toFixed(1)}" cy="${(f.y+sz*.2).toFixed(1)}" r="${(sz*.35).toFixed(2)}" fill="#dff1ff" opacity="${(.35*(1-melt*.5)).toFixed(2)}"/>`:'')}
+  $('snowGlass').innerHTML=g}
 /* forward / park / reverse */
 let gear='P',frK=-53;const GPOS={F:-106,P:-53,R:0};
 function driftShow(m){const w=$('driftWin');$('dmF').style.display=m==='R'?'none':'';$('dmR').style.display=m==='R'?'':'none';clearTimeout(driftShow.t);w.style.transition='opacity .35s';w.style.display='';w.style.opacity='0';void w.getBoundingClientRect();w.style.opacity='1';
@@ -2175,7 +2210,7 @@ function road(dt){
   let g='';
   for(const r of RIP){const u=(r.o+roadT)%1,p=u*u,y=RY0+4+(RY1-RY0-4)*p,w=rw(y),len=3+w*0.18,x=rc(y)+r.k*w*0.6,op=(Math.sin(u*Math.PI)*0.7).toFixed(2);
     g+=`<rect x="${(x-len/2).toFixed(1)}" y="${y.toFixed(1)}" width="${len.toFixed(1)}" height="${(0.8+2*p).toFixed(1)}" rx="1" opacity="${op}"/>`}
-  $('ripples').innerHTML=g;cow(dt);sassy(dt);lab(dt);steer(dt);glovebox(dt);if(!reduce&&gbK<0.9)rontoDance();angler();if(rdOn)radarScope(dt);wipers(dt);ram();if(!reduce){satellite();trout();truckRun();redTruck()}
+  $('ripples').innerHTML=g;cow(dt);sassy(dt);lab(dt);steer(dt);glovebox(dt);if(!reduce&&gbK<0.9)rontoDance();angler();if(rdOn)radarScope(dt);wipers(dt);snow(dt);ram();if(!reduce){satellite();trout();truckRun();redTruck()}
   const off=-(roadT*900);document.querySelectorAll('.wake').forEach(w=>w.setAttribute('stroke-dashoffset',off.toFixed(1)));
 }
 let last=0;

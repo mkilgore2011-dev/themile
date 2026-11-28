@@ -33,6 +33,32 @@ module.exports = async (req, res) => {
       return res.status(502).json({ error: `Tempest responded ${r.status}` });
     }
     const j = await r.json();
+    let obs = Array.isArray(j.obs) ? j.obs.slice(0, 1) : [];
+    let stale = false;
+    // The station summary comes back with no observations when the station
+    // hasn't reported recently. Fall back to the Tempest device's latest reading.
+    if (!obs.length) {
+      try {
+        const sr = await fetch(`https://swd.weatherflow.com/swd/rest/stations/${encodeURIComponent(station)}?token=${encodeURIComponent(token)}`, { signal: AbortSignal.timeout(8000) });
+        const sj = sr.ok ? await sr.json() : null;
+        const devs = ((sj && sj.stations && sj.stations[0] && sj.stations[0].devices) || []).filter(d => d.device_type === 'ST');
+        for (const d of devs) {
+          const dr = await fetch(`https://swd.weatherflow.com/swd/rest/observations/device/${d.device_id}?token=${encodeURIComponent(token)}`, { signal: AbortSignal.timeout(8000) });
+          const dj = dr.ok ? await dr.json() : null;
+          const a = dj && Array.isArray(dj.obs) && dj.obs.length ? dj.obs[dj.obs.length - 1] : null;
+          if (!a) continue;
+          // obs_st field order, metric units
+          obs = [{
+            timestamp: a[0], wind_lull: a[1], wind_avg: a[2], wind_gust: a[3], wind_direction: a[4],
+            station_pressure: a[6], air_temperature: a[7], relative_humidity: a[8],
+            lightning_strike_last_distance: a[14] || null, lightning_strike_count: a[15],
+            precip_accum_local_day: a[18] != null ? a[18] : null,
+          }];
+          stale = true;
+          break;
+        }
+      } catch (e) { /* leave obs empty */ }
+    }
     const out = {
       station_id: j.station_id,
       station_name: j.station_name,
@@ -42,7 +68,8 @@ module.exports = async (req, res) => {
       elevation: j.elevation,
       timezone: j.timezone,
       station_units: j.station_units,
-      obs: Array.isArray(j.obs) ? j.obs.slice(0, 1) : [],
+      obs,
+      stale,
     };
     // Let Vercel's edge cache share one Tempest call across all visitors for ~a minute.
     res.setHeader('Cache-Control', 'public, max-age=30, s-maxage=55, stale-while-revalidate=120');

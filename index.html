@@ -2158,9 +2158,11 @@ async function pollTempest(){
   if(!TEMPEST.helperUrl)return;
   try{
     const r=await fetch(`${TEMPEST.helperUrl}?station=${TEMPEST.stationId}`);if(!r.ok)throw new Error(r.status);
-    const j=await r.json(),o=(j.obs||[])[0];if(!o)return;
+    const j=await r.json(),o=(j.obs||[])[0],nm=j.public_name||j.station_name||'';
+    if(!o){if(nm)setLocation(nm+' · offline');return}
     setDemo(false);
-    if(j.station_name)setLocation(j.station_name);
+    const age=o.timestamp?Date.now()/1000-o.timestamp:0;
+    if(nm)setLocation(age>1800?`${nm} · ${age>86400?Math.round(age/86400)+'d':age>3600?Math.round(age/3600)+'h':Math.round(age/60)+'m'} ago`:nm);
     if(j.latitude!=null&&j.longitude!=null){SITE.lat=+j.latitude;SITE.lon=+j.longitude;sky();dayEvents()}
     const MS=2.236936;
     if(o.air_temperature!=null)setTemperature(o.air_temperature*9/5+32);
@@ -2168,6 +2170,7 @@ async function pollTempest(){
     if(o.lightning_strike_count_last_3hr!=null)setLightning(o.lightning_strike_count_last_3hr,o.lightning_strike_last_distance!=null?o.lightning_strike_last_distance*0.621371:null,o.lightning_strike_last_epoch||null);
     if(o.wind_direction!=null)setDirection(o.wind_direction);
     if(o.sea_level_pressure!=null)setPressure(o.sea_level_pressure*0.0295300);
+    else if(o.station_pressure!=null&&j.elevation!=null)setPressure(o.station_pressure*Math.pow(1-0.0065*j.elevation/288.15,-5.257)*0.0295300);
     if(o.wind_avg!=null)setWind(Math.round(o.wind_avg*MS*10)/10,o.wind_gust!=null?o.wind_gust*MS:null);
   }catch(e){console.warn('Tempest unreachable, retrying',e)}
 }

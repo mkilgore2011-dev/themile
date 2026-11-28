@@ -1020,14 +1020,14 @@ code{background:rgba(0,0,0,.25);padding:1px 6px;border-radius:5px;overflow-wrap:
           <linearGradient id="drumShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".95"/><stop offset=".14" stop-color="#000" stop-opacity=".55"/><stop offset=".32" stop-color="#000" stop-opacity=".12"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset=".68" stop-color="#000" stop-opacity=".12"/><stop offset=".86" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity=".95"/></linearGradient>
           <linearGradient id="drumFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1a24"/><stop offset=".45" stop-color="#12303f"/><stop offset=".55" stop-color="#0f2a37"/><stop offset="1" stop-color="#06121a"/></linearGradient>
           <linearGradient id="drumGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-          <clipPath id="drumClip"><rect x="52" y="62" width="580" height="92" rx="8"/></clipPath>
+          <clipPath id="drumClip"><rect x="52" y="62" width="380" height="92" rx="8"/></clipPath>
         </defs>
-        <rect x="44" y="54" width="596" height="108" rx="14" fill="url(#chromeRing)" stroke="#5a6064" stroke-width="1.2"/>
-        <rect x="52" y="62" width="580" height="92" rx="8" fill="url(#drumFace)"/>
+        <rect x="44" y="54" width="396" height="108" rx="14" fill="url(#chromeRing)" stroke="#5a6064" stroke-width="1.2"/>
+        <rect x="52" y="62" width="380" height="92" rx="8" fill="url(#drumFace)"/>
         <g clip-path="url(#drumClip)"><g id="rvScale" font-family="Barlow Condensed,sans-serif" font-weight="700" text-anchor="middle"></g>
-          <rect x="52" y="62" width="580" height="92" fill="url(#drumShade)"/>
-          <rect x="52" y="62" width="580" height="34" fill="url(#drumGloss)"/></g>
-        <g id="rvPtr" filter="url(#glowB)"><path d="M342 66 l-8 -12 h16Z" fill="#ff2bd6"/><path d="M342 150 l-8 12 h16Z" fill="#ff2bd6"/><rect x="340.5" y="64" width="3" height="88" rx="1.5" fill="#ff2bd6" opacity=".9"/></g>
+          <rect x="52" y="62" width="380" height="92" fill="url(#drumShade)"/>
+          <rect x="52" y="62" width="380" height="34" fill="url(#drumGloss)"/></g>
+        <g id="rvPtr" filter="url(#glowB)"><path d="M242 66 l-8 -12 h16Z" fill="#ff2bd6"/><path d="M242 150 l-8 12 h16Z" fill="#ff2bd6"/><rect x="240.5" y="64" width="3" height="88" rx="1.5" fill="#ff2bd6" opacity=".9"/></g>
         <text x="44" y="182" fill="#3ec8ff" opacity=".75" font-family="Barlow Condensed,sans-serif" font-weight="600" font-size="16">RIVER FLOW, CUBIC FEET PER SECOND</text>
         <rect x="676" y="26" width="3" height="158" rx="1.5" fill="url(#chromeBar)"/>
         <text x="706" y="52" fill="#3ec8ff" opacity=".75" font-family="Barlow Condensed,sans-serif" font-weight="600" font-size="16">FLOW</text><text id="rvCfs" x="706" y="94" fill="#3ec8ff" filter="url(#glowB)" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="44">—</text>
@@ -1451,15 +1451,15 @@ function vuSim(now){
 const RVMAX=3000,rvx=c=>60+580*Math.min(Math.max(c,0),RVMAX*1.02)/RVMAX;
 let rvT=530,rvX=530,rvV=0,rvHist=[],rvLive=false;
 /* Flowometer drum: a horizontal wheel printed with the cfs scale that spins so the current flow sits under the fixed pink bar */
-const DR={cx:342,R:300,half:900,y0:62,y1:154};let drLast=null;
+const DR={cx:242,R:200,half:118,y0:62,y1:154};let drLast=null;
 function drawDrum(c0){if(drLast!=null&&Math.abs(c0-drLast)<0.4)return;drLast=c0;let g='';
   const proj=c=>{const th=(c-c0)/DR.half*Math.PI/2;return Math.abs(th)>=Math.PI/2?null:{x:DR.cx+DR.R*Math.sin(th),k:Math.cos(th)}};
   // below-minimum band
   const a=proj(Math.max(0,c0-DR.half+1)),b=proj(Math.min(500,c0+DR.half-1));
   if(c0-DR.half<500&&a&&b&&b.x>a.x)g+=`<rect x="${a.x.toFixed(1)}" y="138" width="${(b.x-a.x).toFixed(1)}" height="5" rx="2" fill="#ff2bd6" opacity=".6"/>`;
-  const m=proj(250);if(m&&c0-DR.half<500)g+=`<text x="${m.x.toFixed(1)}" y="150" font-size="${(11*m.k+1).toFixed(1)}" fill="#ff2bd6" opacity="${(m.k*.9).toFixed(2)}" transform="translate(${m.x.toFixed(1)} 0) scale(${m.k.toFixed(3)} 1) translate(${-m.x.toFixed(1)} 0)">BELOW 500 MIN</text>`;
-  const lo=Math.max(0,Math.ceil((c0-DR.half)/50)*50),hi=Math.min(RVMAX,c0+DR.half);
-  for(let c=lo;c<=hi;c+=50){const p=proj(c);if(!p)continue;const maj=c%500===0,mid=c%100===0,red=c<500,col=red&&c!==500?'#ff2bd6':'#3ec8ff',x=p.x.toFixed(1);
+  const m=proj(Math.max(c0-DR.half*0.55,Math.min(450,c0+DR.half*0.55)));if(m&&c0-DR.half<500&&c0-DR.half*0.55<500)g+=`<text x="${m.x.toFixed(1)}" y="150" font-size="${(11*m.k+1).toFixed(1)}" fill="#ff2bd6" opacity="${(m.k*.9).toFixed(2)}" transform="translate(${m.x.toFixed(1)} 0) scale(${m.k.toFixed(3)} 1) translate(${-m.x.toFixed(1)} 0)">BELOW 500 MIN</text>`;
+  const lo=Math.max(0,Math.ceil((c0-DR.half)/10)*10),hi=Math.min(RVMAX,c0+DR.half);
+  for(let c=lo;c<=hi;c+=10){const p=proj(c);if(!p)continue;const maj=c%100===0,mid=c%50===0,red=c<500,col=red&&c!==500?'#ff2bd6':'#3ec8ff',x=p.x.toFixed(1);
     g+=`<line x1="${x}" x2="${x}" y1="${maj?94:mid?102:110}" y2="128" stroke="${col}" stroke-width="${((maj?3.2:mid?2:1.2)*p.k+.3).toFixed(2)}" opacity="${(p.k*(maj?1:mid?.85:.55)).toFixed(2)}" stroke-linecap="round"/>`;
     if(mid)g+=`<text x="${x}" y="88" font-size="${maj?22:16}" fill="${col}" opacity="${(p.k*(maj?1:.8)).toFixed(2)}" ${maj?'filter="url(#glowB)"':''} transform="translate(${x} 0) scale(${p.k.toFixed(3)} 1) translate(${-x} 0)">${c.toLocaleString()}</text>`}
   // knurled drum edges

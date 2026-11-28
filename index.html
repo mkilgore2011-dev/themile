@@ -1349,7 +1349,7 @@ knobDrag($('kVol'),112,135,()=>vol*60-120,a=>{let v=(a+120)/60;if(v<0.12)v=0;set
 knobDrag($('kTune'),888,135,()=>(rT-B.lo)/(B.hi-B.lo)*300-150,a=>{const f=B.lo+(a+150)/300*(B.hi-B.lo);tune(B.lo+Math.round((f-B.lo)/B.step)*B.step);if(typeof radioWake==='function')radioWake()},[-150,150]);
 $('kTune').addEventListener('wheel',e=>{e.preventDefault();tune(rT+(e.deltaY<0?B.step:-B.step))},{passive:false});
 $('kTune').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();tune(rT+B.step)}if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();tune(rT-B.step)}});
-setBand('FM');rX=rT;setVol(2);
+setBand('FM');rX=rT;setVol(0);   // browsers block sound until a tap, so the radio starts OFF
 /* radio audio: real station streams on the FM presets, soft static in between.
    Paste each station's direct stream address (https, MP3 or AAC) below; a list is tried in order. Blank = no stream yet. */
 var STREAMS={
@@ -1421,7 +1421,7 @@ window.setVU=setVU;
 function vuSim(now){
   if(vuExt)return;const m=typeof rMeter==='function'?rMeter():null;if(m){vuT=m;return}
   if(now<vuNext)return;vuNext=now+90+Math.random()*80;
-  if(vol===0||(typeof rOn!=='undefined'&&rOn&&!rPlaying&&!(rCtx&&rNoiseG&&rNoiseG.gain.value>0.001))){vuT=[-40,-40];return}
+  if(vol===0||typeof rOn==='undefined'||!rOn||(rOn&&!rPlaying&&!(rCtx&&rNoiseG&&rNoiseG.gain.value>0.001))){vuT=[-40,-40];return}
   if(typeof rOn!=='undefined'&&rOn&&!rPlaying){const b=-24+vol*1.5+(Math.random()-.5)*3;vuT=[b,b+(Math.random()-.5)];return}
   const base=-14+vol*3.2+(Math.random()-.5)*8+(Math.random()<.12?5:0),sp=(Math.random()-.5)*3;
   vuT=[base+sp,base-sp];

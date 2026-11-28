@@ -1093,15 +1093,6 @@ code{background:rgba(0,0,0,.25);padding:1px 6px;border-radius:5px;overflow-wrap:
   <text x="500" y="40" dominant-baseline="central" text-anchor="middle" font-family="New Rocker,serif" font-size="37" letter-spacing="1.5" fill="#fff" stroke="#fff" stroke-width="1.2" opacity=".7">Reaper Lures</text>
       <text class="brandInk" x="500" y="39" dominant-baseline="central" text-anchor="middle" font-family="New Rocker,serif" font-size="37" letter-spacing="1.5" fill="#353b3f" stroke="#353b3f" stroke-width="1.2" stroke-linejoin="round">Reaper Lures</text>
       </a>
-      <g role="button" tabindex="0" id="rBand" aria-label="Band: FM. Press to switch">
-        <rect class="cap" x="48" y="22" width="132" height="38" rx="19" fill="url(#rBtn)" stroke="#5a6064" stroke-width="1.5"/>
-        <rect x="54" y="27" width="120" height="28" rx="14" fill="#0c1124"/>
-        <circle id="bdLedAM" cx="70" cy="41" r="4" fill="#3a3d40"/>
-        <text id="bdAM" x="94" y="48" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="20" fill="#5a6064">AM</text>
-        <rect x="113" y="31" width="2" height="20" fill="#3a3d40"/>
-        <text id="bdFM" x="140" y="48" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="20" fill="#3ec8ff">FM</text>
-        <circle id="bdLedFM" cx="163" cy="41" r="4" fill="#ff2bd6"/>
-      </g>
       <g transform="translate(0 36)">
       <rect x="216" y="34" width="568" height="116" rx="16" fill="#6b7176"/>
       <rect x="222" y="40" width="556" height="104" rx="12" fill="url(#rGlass)"/>
@@ -1341,7 +1332,6 @@ function setBand(b){band=b;B=BANDS[b];rX=B.lo;rv=0;radioScale();presetLabels();t
 function setVol(v){vol=Math.min(Math.max(v,0),4);$('kVolR').setAttribute('transform',`rotate(${vol*60-120} 112 135)`);const on=vol>0;$('rGlow').setAttribute('opacity',on?(0.03+vol*0.04).toFixed(2):'0');$('rDial').setAttribute('opacity',on?'1':'.18');$('kVol').setAttribute('aria-valuetext',on?`Volume ${vol} of 4`:'Off');if(typeof vuLights==='function')vuLights();if(typeof radioAudio==='function')radioAudio()}
 const act=(el,fn)=>{el.addEventListener('click',fn);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn(e)}})};
 document.querySelectorAll('.preset').forEach(b=>act(b,()=>tune(B.presets[+b.dataset.i])));
-act($('rBand'),()=>setBand(band==='FM'?'AM':'FM'));
 act($('kVol'),e=>{let up=true;if(e.clientX!=null&&e.type==='click'){const r=$('kVol').getBoundingClientRect();up=e.clientX>r.left+r.width/2}setVol(Math.min(Math.max(vol+(up?1:-1),0),4))});
 $('kVol').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();setVol(Math.min(vol+1,4))}if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();setVol(Math.max(vol-1,0))}});
 $('kVol').addEventListener('wheel',e=>{e.preventDefault();setVol(Math.min(Math.max(vol+(e.deltaY<0?1:-1),0),4))},{passive:false});
@@ -1355,7 +1345,6 @@ var STREAMS={
   KLOV:['https://maestro.emfcdn.com/stream_for/k-love/web/aac','https://maestro.emfcdn.com/stream_for/k-love/tunein/aac'],  // K-LOVE, heard on 89.1 (KLWC) in Casper
   KCGM:['https://ice10.securenetsystems.net/KCGM957','https://ice9.securenetsystems.net/KCGM957'],  // 95.7 — SecureNet player streamdb9web.securenetsystems.net/v5/KCGM957
   KERM:['https://ice23.securenetsystems.net/KERM','https://ice23.securenetsystems.net/KGOS'],  // 98.3, Torrington (myTuner lists KERM/KGOS together)
-  KGOS:'https://ice23.securenetsystems.net/KGOS',  // AM 1490 Cinch Country, Torrington
   KTGA:'https://ice6.securenetsystems.net/KTGA',  // 99.3 Big Foot 99, Saratoga
   KRFX:['https://stream.revma.ihrhls.com/zc393','https://stream.revma.ihrhls.com/zc393/hls.m3u8']   // 103.5 The Fox, Denver (iHeart station 393)
 };
@@ -1390,9 +1379,9 @@ rAud.addEventListener('error',()=>{if(rEl===rAud)rFail(rAud)});
 function rMeter(){if(!(rPlaying&&rEl===rAudM&&rAnL))return null;const lv=[rAnL,rAnR].map(a=>{a.getFloatTimeDomainData(rBuf);let s=0;for(let i=0;i<rBuf.length;i++)s+=rBuf[i]*rBuf[i];const rms=Math.sqrt(s/rBuf.length);return rms>0?20*Math.log10(rms)+18:-60});
   return lv.map(d=>Math.max(-40,Math.min(3,d+(vol-4)*3)))}
 function radioWake(){if(!rOn){rOn=true;rStatic()}radioAudio()}
-['kVol','kTune','rBand'].forEach(id=>$(id).addEventListener('click',radioWake));
+['kVol','kTune'].forEach(id=>$(id).addEventListener('click',radioWake));
 document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>{rTried=[];radioWake()}));
-document.querySelectorAll('.preset,#kVol,#kTune,#rBand').forEach(el=>el.addEventListener('keydown',e=>{if(['Enter',' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))setTimeout(radioWake,0)}));
+document.querySelectorAll('.preset,#kVol,#kTune').forEach(el=>el.addEventListener('keydown',e=>{if(['Enter',' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))setTimeout(radioWake,0)}));
 $('kVol').addEventListener('wheel',()=>setTimeout(radioWake,0));$('kTune').addEventListener('wheel',()=>setTimeout(radioWake,0));
 
 document.querySelector('.shield svg').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect();if((e.clientY-r.top)/r.height<0.55&&!sat.on&&!reduce)satLaunch()});

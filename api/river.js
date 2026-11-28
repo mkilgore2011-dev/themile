@@ -2,14 +2,15 @@
 // reservoir levels from the Bureau of Reclamation's Hydromet system.
 //
 //   KOWY  North Platte River below Kortes Reservoir (the Miracle Mile)
-//   KORR  Kortes Reservoir     SEMR  Seminoe Reservoir     PATR  Pathfinder Reservoir
+//   SEMR Seminoe · KORR Kortes · PATR Pathfinder · ALCR Alcova · GLER Glendo · GUER Guernsey
 //
 // Real-time "dayfile" values come every 15 minutes; if those are unavailable
 // it falls back to the daily archive. No key is needed.
 
 const HOSTS = ['https://www.usbr.gov/gp-bin', 'https://www.usbr.gov/gpbin'];
-const DAY_PARAMS = ['KOWY Q', 'KOWY GH', 'KORR FB', 'KORR AF', 'KORR AF_I', 'SEMR FB', 'SEMR AF', 'SEMR AF_I', 'PATR FB', 'PATR AF', 'PATR AF_I'];
-const ARC_PARAMS = ['KOWY QD', 'KOWY GD', 'KORR FB', 'KORR AF', 'SEMR FB', 'SEMR AF', 'PATR FB', 'PATR AF'];
+const RES = [['Seminoe', 'SEMR'], ['Kortes', 'KORR'], ['Pathfinder', 'PATR'], ['Alcova', 'ALCR'], ['Glendo', 'GLER'], ['Guernsey', 'GUER']];
+const DAY_PARAMS = ['KOWY Q', 'KOWY GH', 'KORR FB', ...RES.map(r => `${r[1]} AF`)];
+const ARC_PARAMS = RES.flatMap(r => [`${r[1]} AF`, `${r[1]} QD`]);
 const MISSING = v => v == null || !isFinite(v) || Math.abs(v - 998877) < 1;
 const key = s => String(s).toUpperCase().replace(/[^A-Z0-9]/g, '');
 
@@ -66,31 +67,26 @@ function latest(rows, col, dayAgoMs = 86400000) {
 const first = (...xs) => xs.find(x => x && x.v != null) || null;
 
 module.exports = async (req, res) => {
-  let rows = await getTable('webdaycsv.pl', DAY_PARAMS, denverDate(-1), denverDate(0));
-  let kind = 'realtime';
-  let q, gh, pool, res3;
-  if (rows) {
-    q = latest(rows, 'KOWY Q'); gh = latest(rows, 'KOWY GH'); pool = latest(rows, 'KORR FB');
-    res3 = ['SEMR', 'KORR', 'PATR'].map(s => ({ af: first(latest(rows, `${s} AF`), latest(rows, `${s} AF_I`)), el: latest(rows, `${s} FB`) }));
-  }
-  if (!q) {
-    const arc = await getTable('webarccsv.pl', ARC_PARAMS, denverDate(-6), denverDate(0));
-    if (arc) {
-      kind = 'daily';
-      q = latest(arc, 'KOWY QD'); gh = gh || latest(arc, 'KOWY GD'); pool = pool || latest(arc, 'KORR FB');
-      const r3 = ['SEMR', 'KORR', 'PATR'].map(s => ({ af: latest(arc, `${s} AF`), el: latest(arc, `${s} FB`) }));
-      res3 = res3 ? res3.map((r, i) => ({ af: r.af || r3[i].af, el: r.el || r3[i].el })) : r3;
-    }
-  }
-  if (!q && !(res3 && res3.some(r => r.af))) {
+  const [day, arc] = await Promise.all([
+    getTable('webdaycsv.pl', DAY_PARAMS, denverDate(-1), denverDate(0)),
+    getTable('webarccsv.pl', ARC_PARAMS, denverDate(-7), denverDate(0)),
+  ]);
+  if (!day && !arc) {
     res.setHeader('Cache-Control', 'no-store');
     return res.status(502).json({ error: 'Hydromet unavailable' });
   }
   const v = x => (x ? x.v : null);
+  const q = day ? latest(day, 'KOWY Q') : null;
+  const reservoirs = RES.map(([name, code]) => {
+    const afDay = day ? latest(day, `${code} AF`) : null;
+    const afArc = arc ? latest(arc, `${code} AF`) : null;
+    const qd = arc ? latest(arc, `${code} QD`, 86400000) : null;
+    return { name, af: v(first(afDay, afArc)), q: v(qd), chg: qd && qd.prev != null ? qd.v - qd.prev : null };
+  });
   const out = {
-    source: 'USBR Hydromet', kind,
-    river: q ? { cfs: q.v, chg24: q.prev != null ? q.v - q.prev : null, gh: v(gh), pool: v(pool), time: new Date(q.t).toISOString() } : null,
-    reservoirs: res3 ? ['Seminoe', 'Kortes', 'Pathfinder'].map((name, i) => ({ name, af: v(res3[i].af), el: v(res3[i].el) })) : null,
+    source: 'USBR Hydromet', kind: day ? 'realtime' : 'daily',
+    river: q ? { cfs: q.v, chg24: q.prev != null ? q.v - q.prev : null, gh: v(day && latest(day, 'KOWY GH')), pool: v(day && latest(day, 'KORR FB')) } : null,
+    reservoirs,
   };
   // Hydromet updates every 15 minutes; share one lookup across visitors for 10.
   res.setHeader('Cache-Control', 'public, max-age=120, s-maxage=600, stale-while-revalidate=1800');

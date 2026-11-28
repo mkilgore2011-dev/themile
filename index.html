@@ -1003,49 +1003,36 @@ code{background:rgba(0,0,0,.25);padding:1px 6px;border-radius:5px;overflow-wrap:
   </div>
   <div class="seam" aria-hidden="true"></div>
   <div class="pod midp" id="gaugeBay">
-    <svg viewBox="0 0 1000 440" role="img" aria-label="North Platte River flow below Kortes Dam and tank levels">
+    <svg viewBox="0 0 1000 440" role="img" aria-label="North Platte reservoirs: storage and outflow">
       <defs>
         <linearGradient id="chromeBar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6b7176"/><stop offset=".5" stop-color="#f4f5f6"/><stop offset="1" stop-color="#6b7176"/></linearGradient>
-        <linearGradient id="face2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1e20"/><stop offset=".55" stop-color="#0d0f10"/><stop offset="1" stop-color="#050606"/></linearGradient>
-        <radialGradient id="vig2" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
-        <linearGradient id="glare2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <filter id="glowB" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <linearGradient id="rsGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1a20"/><stop offset=".5" stop-color="#0a1216"/><stop offset="1" stop-color="#05090b"/></linearGradient>
       </defs>
-      <rect width="1000" height="440" fill="url(#face2)"/>
-      <defs><filter id="glowB" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-      <defs><filter id="glowB" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-      <g id="bay">
-        <text x="44" y="42" fill="#3ec8ff" filter="url(#glowB)" font-family="Righteous,sans-serif" font-size="22">Miracle Mile Flow-CFS</text>
-        <text id="rvSrc" x="640" y="42" text-anchor="end" fill="#ff2bd6" opacity=".8" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="14">DEMO DATA</text>
-        <defs>
-          <linearGradient id="drumShade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".95"/><stop offset=".14" stop-color="#000" stop-opacity=".55"/><stop offset=".32" stop-color="#000" stop-opacity=".12"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset=".68" stop-color="#000" stop-opacity=".12"/><stop offset=".86" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity=".95"/></linearGradient>
-          <linearGradient id="drumFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1a24"/><stop offset=".45" stop-color="#12303f"/><stop offset=".55" stop-color="#0f2a37"/><stop offset="1" stop-color="#06121a"/></linearGradient>
-          <linearGradient id="drumGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-          <clipPath id="drumClip"><rect x="52" y="62" width="380" height="92" rx="8"/></clipPath>
-        </defs>
-        <rect x="44" y="54" width="396" height="108" rx="14" fill="url(#chromeRing)" stroke="#5a6064" stroke-width="1.2"/>
-        <rect x="52" y="62" width="380" height="92" rx="8" fill="url(#drumFace)"/>
-        <g clip-path="url(#drumClip)"><g id="rvScale" font-family="Barlow Condensed,sans-serif" font-weight="700" text-anchor="middle"></g>
-          <rect x="52" y="62" width="380" height="92" fill="url(#drumShade)"/>
-          <rect x="52" y="62" width="380" height="34" fill="url(#drumGloss)"/></g>
-        <g id="rvPtr" filter="url(#glowB)"><path d="M242 66 l-8 -12 h16Z" fill="#ff2bd6"/><path d="M242 150 l-8 12 h16Z" fill="#ff2bd6"/><rect x="240.5" y="64" width="3" height="88" rx="1.5" fill="#ff2bd6" opacity=".9"/></g>
-        <rect x="676" y="26" width="3" height="158" rx="1.5" fill="url(#chromeBar)"/>
-        <text x="706" y="52" fill="#3ec8ff" opacity=".75" font-family="Barlow Condensed,sans-serif" font-weight="600" font-size="16">FLOW</text><text id="rvCfs" x="706" y="94" fill="#3ec8ff" filter="url(#glowB)" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="44">—</text>
-        <text x="706" y="124" fill="#3ec8ff" opacity=".75" font-family="Barlow Condensed,sans-serif" font-weight="600" font-size="16">GAGE HEIGHT</text><text id="rvGh" x="960" y="124" text-anchor="end" fill="#3ec8ff" filter="url(#glowB)" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="24">—</text>
-        <text x="52" y="190"><tspan fill="#3ec8ff" opacity=".75" font-family="Barlow Condensed,sans-serif" font-weight="600" font-size="16">24-HR CHANGE</tspan><tspan id="rvChg" dx="12" dy="1" fill="#3ec8ff" filter="url(#glowB)" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="24">—</tspan></text>
-        <text x="706" y="152" fill="#3ec8ff" opacity=".75" font-family="Barlow Condensed,sans-serif" font-weight="600" font-size="16">KORTES POOL</text><text id="rvPool" x="960" y="152" text-anchor="end" fill="#3ec8ff" filter="url(#glowB)" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="24">—</text>
-        <rect x="40" y="206" width="920" height="3" rx="1.5" fill="url(#chromeBar)"/>
-        <text x="44" y="244" fill="#3ec8ff" filter="url(#glowB)" font-family="Righteous,sans-serif" font-size="22">Tank Levels</text>
-        <text id="resSrc" x="956" y="244" text-anchor="end" fill="#3ec8ff" opacity=".75" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="14">—</text>
-        <defs>
-          <linearGradient id="tankGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c1012"/><stop offset=".5" stop-color="#1a2024"/><stop offset="1" stop-color="#080a0b"/></linearGradient>
-          <linearGradient id="galv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6f777d"/><stop offset=".3" stop-color="#dfe4e7"/><stop offset=".55" stop-color="#9aa2a8"/><stop offset=".8" stop-color="#e8ecee"/><stop offset="1" stop-color="#737b81"/></linearGradient>
-          <linearGradient id="galvEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f6f7"/><stop offset=".5" stop-color="#9aa2a8"/><stop offset="1" stop-color="#d9dee1"/></linearGradient>
-          <linearGradient id="tankWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cb8f2"/><stop offset=".5" stop-color="#2f78c8"/><stop offset="1" stop-color="#173f86"/></linearGradient>
-        </defs>
-        <g id="tanks"></g>
+      <rect x="6" y="6" width="988" height="428" rx="40" fill="url(#rFace)" stroke="#6b7176" stroke-width="2"/>
+      <rect x="18" y="18" width="964" height="404" rx="32" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>
+      <g aria-hidden="true"><g transform="translate(35 40) scale(.9)"><circle cx=".8" cy="1.4" r="8.6" fill="#000" opacity=".35"/><circle r="8" fill="url(#scrHead)" stroke="#4e5458" stroke-width=".8"/><circle r="6.2" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".7"/><polygon points="3.23,1.05 0.71,3.33 -2.53,2.28 -3.23,-1.05 -0.71,-3.33 2.53,-2.28" fill="#17191b" stroke="#5c6267" stroke-width=".5"/></g><g transform="translate(965 40) scale(.9)"><circle cx=".8" cy="1.4" r="8.6" fill="#000" opacity=".35"/><circle r="8" fill="url(#scrHead)" stroke="#4e5458" stroke-width=".8"/><circle r="6.2" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".7"/><polygon points="2.32,2.49 -0.99,3.25 -3.31,0.76 -2.32,-2.49 0.99,-3.25 3.31,-0.76" fill="#17191b" stroke="#5c6267" stroke-width=".5"/></g><g transform="translate(35 400) scale(.9)"><circle cx=".8" cy="1.4" r="8.6" fill="#000" opacity=".35"/><circle r="8" fill="url(#scrHead)" stroke="#4e5458" stroke-width=".8"/><circle r="6.2" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".7"/><polygon points="3.39,0.30 1.44,3.08 -1.95,2.79 -3.39,-0.30 -1.44,-3.08 1.95,-2.79" fill="#17191b" stroke="#5c6267" stroke-width=".5"/></g><g transform="translate(965 400) scale(.9)"><circle cx=".8" cy="1.4" r="8.6" fill="#000" opacity=".35"/><circle r="8" fill="url(#scrHead)" stroke="#4e5458" stroke-width=".8"/><circle r="6.2" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width=".7"/><polygon points="2.85,1.85 -0.18,3.40 -3.03,1.54 -2.85,-1.85 0.18,-3.40 3.03,-1.54" fill="#17191b" stroke="#5c6267" stroke-width=".5"/></g></g>
+      <text x="500" y="44" dominant-baseline="central" text-anchor="middle" font-family="New Rocker,serif" font-size="32" letter-spacing="1.2" fill="#fff" opacity=".7">North Platte Reservoirs</text>
+      <text x="500" y="43" dominant-baseline="central" text-anchor="middle" font-family="New Rocker,serif" font-size="32" letter-spacing="1.2" fill="#353b3f">North Platte Reservoirs</text>
+      <rect x="64" y="70" width="872" height="230" rx="16" fill="#6b7176"/>
+      <rect x="70" y="76" width="860" height="218" rx="12" fill="url(#rsGlass)"/>
+      <rect x="70" y="76" width="860" height="218" rx="12" fill="#3ec8ff" opacity=".05"/>
+      <g id="rsWin" font-family="Barlow Condensed,sans-serif">
+        <text id="rsName" x="92" y="108" fill="#3ec8ff" filter="url(#glowB)" font-family="Righteous,sans-serif" font-size="26">Kortes</text>
+        <text id="rsSrc" x="908" y="106" text-anchor="end" fill="#ff2bd6" opacity=".85" font-weight="700" font-size="14">USBR · OCT 2026</text>
+        <text x="92" y="140" fill="#3ec8ff" opacity=".75" font-weight="600" font-size="15">STORAGE</text>
+        <text id="rsStoreV" x="908" y="141" text-anchor="end" fill="#3ec8ff" filter="url(#glowB)" font-weight="700" font-size="20">—</text>
+        <g id="rsScale1" font-weight="700" text-anchor="middle"></g>
+        <rect id="rsFill1" x="110" y="183" width="0" height="4" rx="2" fill="#3ec8ff" opacity=".7"/>
+        <g id="rsPtr1" filter="url(#glowB)"><rect x="-2" y="150" width="4" height="40" rx="2" fill="#ff2bd6"/></g>
+        <text x="92" y="222" fill="#3ec8ff" opacity=".75" font-weight="600" font-size="15">OUTFLOW</text>
+        <text id="rsFlowV" x="908" y="223" text-anchor="end" fill="#3ec8ff" filter="url(#glowB)" font-weight="700" font-size="20">—</text>
+        <g id="rsScale2" font-weight="700" text-anchor="middle"></g>
+        <g id="rsPtr2" filter="url(#glowB)"><rect x="-2" y="232" width="4" height="40" rx="2" fill="#ff2bd6"/></g>
       </g>
-      <rect width="1000" height="440" fill="url(#vig2)"/>
-      <path d="M0 0 H1000 V60 C700 90 300 30 0 80 Z" fill="url(#glare2)"/>
+      <path d="M76 82 H924 V104 C700 116 300 92 76 112Z" fill="#fff" opacity=".06"/>
+      <g id="rsBtns"><g role="button" tabindex="0" class="rsBtn" data-i="0" aria-label="Seminoe Reservoir"><rect class="cap" x="70" y="318" width="128" height="52" rx="9" fill="url(#rBtn)" stroke="#5a6064" stroke-width="1.5"/><rect class="pbar" x="77" y="323" width="114" height="8" rx="4" fill="#fff" opacity=".55"/><text x="134" y="355" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="20" fill="#3a3f44">Seminoe</text></g><g role="button" tabindex="0" class="rsBtn" data-i="1" aria-label="Kortes Reservoir"><rect class="cap" x="216" y="318" width="128" height="52" rx="9" fill="url(#rBtn)" stroke="#5a6064" stroke-width="1.5"/><rect class="pbar" x="223" y="323" width="114" height="8" rx="4" fill="#fff" opacity=".55"/><text x="280" y="355" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="20" fill="#3a3f44">Kortes</text></g><g role="button" tabindex="0" class="rsBtn" data-i="2" aria-label="Pathfinder Reservoir"><rect class="cap" x="362" y="318" width="128" height="52" rx="9" fill="url(#rBtn)" stroke="#5a6064" stroke-width="1.5"/><rect class="pbar" x="369" y="323" width="114" height="8" rx="4" fill="#fff" opacity=".55"/><text x="426" y="355" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="20" fill="#3a3f44">Pathfinder</text></g><g role="button" tabindex="0" class="rsBtn" data-i="3" aria-label="Alcova Reservoir"><rect class="cap" x="508" y="318" width="128" height="52" rx="9" fill="url(#rBtn)" stroke="#5a6064" stroke-width="1.5"/><rect class="pbar" x="515" y="323" width="114" height="8" rx="4" fill="#fff" opacity=".55"/><text x="572" y="355" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="20" fill="#3a3f44">Alcova</text></g><g role="button" tabindex="0" class="rsBtn" data-i="4" aria-label="Glendo Reservoir"><rect class="cap" x="654" y="318" width="128" height="52" rx="9" fill="url(#rBtn)" stroke="#5a6064" stroke-width="1.5"/><rect class="pbar" x="661" y="323" width="114" height="8" rx="4" fill="#fff" opacity=".55"/><text x="718" y="355" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="20" fill="#3a3f44">Glendo</text></g><g role="button" tabindex="0" class="rsBtn" data-i="5" aria-label="Guernsey Reservoir"><rect class="cap" x="800" y="318" width="128" height="52" rx="9" fill="url(#rBtn)" stroke="#5a6064" stroke-width="1.5"/><rect class="pbar" x="807" y="323" width="114" height="8" rx="4" fill="#fff" opacity=".55"/><text x="864" y="355" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="20" fill="#3a3f44">Guernsey</text></g></g>
+      <g aria-hidden="true"><rect x="300" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="312" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="324" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="336" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="348" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="360" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="372" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="384" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="396" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="408" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="420" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="432" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="444" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="456" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="468" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="480" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="492" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="504" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="516" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="528" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="540" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="552" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="564" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="576" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="588" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="600" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="612" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="624" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="636" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="648" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="660" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="672" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="684" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/><rect x="696" y="386" width="3" height="18" rx="1.5" fill="#7f868b" opacity=".6"/></g>
     </svg>
   </div>
   <div class="seam" aria-hidden="true"></div>
@@ -1508,12 +1495,47 @@ function showTanks(){RES.forEach((r,i)=>{const pc=Math.min(r.af/r.cap*100,100);$
 function setReservoirs(list,label){list.forEach((o,i)=>{if(RES[i])Object.assign(RES[i],o)});showTanks();if(label){$('resSrc').textContent=label;$('resSrc').setAttribute('fill','#3ec8ff')}}
 window.setReservoirs=setReservoirs;
 drawTanks();$('resSrc').textContent='USBR · AS OF NOV 1, 2026';
-/* live river + reservoirs from the site's /api/river function (USBR Hydromet); previews keep demo data */
+/* North Platte reservoirs panel: radio-style, six push buttons, storage + outflow meters.
+   Fallback values: USBR end-of-October 2026 storage and October average release. */
+const RSV=[
+  {name:'Seminoe',cap:1017273,af:219303,q:540},
+  {name:'Kortes',cap:4739,af:4720,q:540,min:500},
+  {name:'Pathfinder',cap:1070000,af:195010,q:127},
+  {name:'Alcova',cap:184405,af:159400,q:472},
+  {name:'Glendo',cap:492022,af:172800,q:24},
+  {name:'Guernsey',cap:45612,af:7100,q:10}];
+let rsSel=1,rsMax=1000,rsX1=0,rsX2=0,rsLive=false;
+const RS={x0:110,x1:890};const rsx=f=>RS.x0+(RS.x1-RS.x0)*Math.min(Math.max(f,0),1.02);
+function rsPickMax(q){for(const m of [1000,2000,3000,4000,6000,8000,12000])if(q*1.2<=m)return m;return 16000}
+function rsScales(){const r=RSV[rsSel];let g='';
+  for(let p=0;p<=100;p+=5){const x=rsx(p/100),maj=p%10===0;g+=`<line x1="${x}" x2="${x}" y1="${maj?160:168}" y2="180" stroke="#3ec8ff" stroke-width="${maj?2.6:1.3}" opacity="${maj?1:.6}" stroke-linecap="round"/>`;if(maj)g+=`<text x="${x}" y="156" font-size="14" fill="#3ec8ff" opacity=".9">${p}%</text>`}
+  $('rsScale1').innerHTML=g;
+  rsMax=rsPickMax(Math.max(r.q||0,r.min||0));const step=rsMax/10,minor=step/5;g='';
+  if(r.min){const mx=rsx(r.min/rsMax);g+=`<rect x="${RS.x0}" y="266" width="${(mx-RS.x0).toFixed(1)}" height="4" rx="2" fill="#ff2bd6" opacity=".6"/><text x="${((RS.x0+mx)/2).toFixed(1)}" y="285" font-size="11" fill="#ff2bd6" opacity=".9">BELOW ${r.min} MIN</text>`}
+  for(let k=0;k<=50;k++){const v=k*minor,x=rsx(v/rsMax),maj=k%5===0,red=r.min&&v<r.min;g+=`<line x1="${x}" x2="${x}" y1="${maj?242:250}" y2="262" stroke="${red?'#ff2bd6':'#3ec8ff'}" stroke-width="${maj?2.6:1.3}" opacity="${maj?1:.6}" stroke-linecap="round"/>`;
+    if(maj)g+=`<text x="${x}" y="238" font-size="14" fill="${red?'#ff2bd6':'#3ec8ff'}" opacity=".9">${v>=1000?(v/1000)+'K':v}</text>`}
+  $('rsScale2').innerHTML=g}
+function rsShow(){const r=RSV[rsSel],pc=r.af/r.cap*100;$('rsName').textContent=r.name+(r.name==='Kortes'?' · Miracle Mile':'');
+  $('rsStoreV').textContent=`${Math.round(r.af).toLocaleString()} AF · ${pc.toFixed(pc<10?1:0)}%`;
+  const ch=r.chg!=null&&isFinite(r.chg)?`   ${r.chg>0?'▲ +':r.chg<0?'▼ −':''}${Math.abs(Math.round(r.chg))} 24H`:'';
+  $('rsFlowV').textContent=r.q!=null?`${Math.round(r.q).toLocaleString()} CFS${ch}`:'—';
+  document.querySelectorAll('.rsBtn').forEach(b=>{const on=+b.dataset.i===rsSel,bar=b.querySelector('.pbar');b.setAttribute('transform',on?'translate(0 4)':'');b.querySelector('.cap').setAttribute('fill',on?'#a9afb3':'url(#rBtn)');b.setAttribute('aria-pressed',on);
+    bar.setAttribute('fill',on?'#ff2bd6':'#fff');bar.setAttribute('opacity',on?'1':'.55');if(on)bar.setAttribute('filter','url(#glow)');else bar.removeAttribute('filter')});
+  $('rsWin').setAttribute('aria-label',`${r.name}: storage ${Math.round(r.af).toLocaleString()} acre-feet, ${pc.toFixed(0)} percent; outflow ${Math.round(r.q||0)} cfs`);rsAnim()}
+function rsSelect(i){rsSel=i;try{localStorage.setItem('rsSel',i)}catch(e){}rsScales();rsShow()}
+let rsRaf=0;function rsAnim(){cancelAnimationFrame(rsRaf);const r=RSV[rsSel],t1=Math.min(r.af/r.cap,1.02),t2=Math.min((r.q||0)/rsMax,1.02);
+  const st=()=>{rsX1+=(t1-rsX1)*(reduce?1:0.12);rsX2+=(t2-rsX2)*(reduce?1:0.12);
+    $('rsPtr1').setAttribute('transform',`translate(${rsx(rsX1).toFixed(1)} 0)`);$('rsFill1').setAttribute('width',(rsx(rsX1)-RS.x0).toFixed(1));$('rsPtr2').setAttribute('transform',`translate(${rsx(rsX2).toFixed(1)} 0)`);
+    if(Math.abs(t1-rsX1)>0.0005||Math.abs(t2-rsX2)>0.0005)rsRaf=requestAnimationFrame(st)};st()}
+document.querySelectorAll('.rsBtn').forEach(b=>act(b,()=>rsSelect(+b.dataset.i)));
+try{const v=+localStorage.getItem('rsSel');if(v>=0&&v<6&&localStorage.getItem('rsSel')!==null)rsSel=v}catch(e){}
+rsSelect(rsSel);
+/* live storage + outflow from the site's /api/river function (USBR Hydromet); previews keep the October values */
 const RIVER_URL=/(^|\.)themile\.fish$|\.vercel\.app$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)?'/api/river':'';
-async function pollRiver(){if(!RIVER_URL)return;try{const r=await fetch(RIVER_URL);if(!r.ok)throw new Error(r.status);const j=await r.json();
-  if(j.river&&j.river.cfs!=null)setRiver({cfs:j.river.cfs,chg:j.river.chg24,gh:j.river.gh,pool:j.river.pool,live:true});
-  if(j.reservoirs){const upd=j.reservoirs.map(x=>{const o={};if(x.af!=null)o.af=x.af;if(x.el!=null)o.el=x.el;return o});
-    if(upd.some(o=>o.af!=null))setReservoirs(upd,j.kind==='daily'?'LIVE · USBR DAILY':'LIVE · USBR HYDROMET')}
+async function pollRiver(){if(!RIVER_URL)return;try{const r=await fetch(RIVER_URL);if(!r.ok)throw new Error(r.status);const j=await r.json();let any=false;
+  (j.reservoirs||[]).forEach(x=>{const o=RSV.find(v=>v.name===x.name);if(!o)return;if(x.af!=null){o.af=x.af;any=true}if(x.q!=null){o.q=x.q;any=true}if(x.chg!=null)o.chg=x.chg});
+  if(j.river&&j.river.cfs!=null){RSV[1].q=j.river.cfs;if(j.river.chg24!=null)RSV[1].chg=j.river.chg24;setRiver({cfs:j.river.cfs,chg:j.river.chg24,gh:j.river.gh,pool:j.river.pool,live:true});any=true}
+  if(any){rsLive=true;$('rsSrc').textContent=j.kind==='daily'?'LIVE · USBR DAILY':'LIVE · USBR HYDROMET';$('rsSrc').setAttribute('fill','#3ec8ff');rsScales();rsShow()}
 }catch(e){console.warn('USBR data unavailable, keeping last values',e)}}
 pollRiver();setInterval(pollRiver,10*60*1000);
 let rvBase=530;
@@ -2160,7 +2182,7 @@ function frame(ts){
   vuSim(ts);if(reduce){x=target;dirX=dirT;pX=pT;rX=rT;rvX=rvT;resX=RES.map(r=>Math.min(r.af/r.cap,1));vuX=[vuAng(vuT[0]),vuAng(vuT[1])]}else for(let i=0;i<n;i++){v+=(target-x)*0.05;v*=0.84;x+=v;const d=((dirT-dirX+540)%360)-180;dv+=d*0.03;dv*=0.86;dirX+=dv;pv+=(pT-pX)*0.04;pv*=0.85;pX+=pv;rv+=(rT-rX)*0.03;rv*=0.84;rX+=rv;rvV+=(rvT-rvX)*0.03;rvV*=0.84;rvX+=rvV;for(let q=0;q<3;q++){const tg=Math.min(RES[q].af/RES[q].cap,1);resV[q]+=(tg-resX[q])*0.012;resV[q]*=0.88;resX[q]+=resV[q]}for(let k=0;k<2;k++){const tA=vuAng(vuT[k]);vuV[k]+=(tA-vuX[k])*0.09;vuV[k]*=0.72;vuX[k]+=vuV[k]}}
   {const r=`translate(500 190) rotate(${dirX+180}) scale(.75)`;$('fish').setAttribute('transform',r);$('fishShadow').setAttribute('transform',r)}
   {const r=`translate(500 190) rotate(${-PA+2*PA*(Math.min(Math.max(pX,PMIN-0.05),PMAX+0.05)-PMIN)/(PMAX-PMIN)}) scale(.75)`;$('bNeedle').setAttribute('transform',r);$('bShadow').setAttribute('transform',r)}
-  needle(pos(x));drawDrum(rvX);for(let q=0;q<3;q++)$('tw'+q).setAttribute('transform',`translate(0 ${(-TK.h*Math.max(resX[q],0)).toFixed(1)})`);$('vuNL').setAttribute('transform',`rotate(${vuX[0].toFixed(2)} ${VPX} ${VPY})`);$('vuNR').setAttribute('transform',`rotate(${vuX[1].toFixed(2)} ${VPX} ${VPY})`);$('rPointer').setAttribute('transform',`translate(${rx(rX).toFixed(1)} 0)`);
+  needle(pos(x));$('vuNL').setAttribute('transform',`rotate(${vuX[0].toFixed(2)} ${VPX} ${VPY})`);$('vuNR').setAttribute('transform',`rotate(${vuX[1].toFixed(2)} ${VPX} ${VPY})`);$('rPointer').setAttribute('transform',`translate(${rx(rX).toFixed(1)} 0)`);
   requestAnimationFrame(frame);
 }
 

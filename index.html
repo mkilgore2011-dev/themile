@@ -817,6 +817,7 @@ code{background:rgba(0,0,0,.25);padding:1px 6px;border-radius:5px;overflow-wrap:
         <g id="gbBtn" role="button" tabindex="0" aria-label="Open the glovebox" aria-pressed="false" style="cursor:pointer">
           <rect x="789.0" y="234" width="52" height="22" rx="8" fill="url(#chromeRing)" stroke="#5a6064" stroke-width="1.2"/>
           <rect id="gbBtnCap" x="797.0" y="239" width="36" height="12" rx="6" fill="url(#hubG)" stroke="#4a4f53"/>
+          <text id="gbPush" x="815" y="248.4" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="9.5" letter-spacing=".4" fill="#2a2e32" pointer-events="none">Push</text>
         </g>
         </g>
         <g transform="translate(96 196)"><g id="hootBtn" role="button" tabindex="0" aria-label="Hoot: call the owl" style="cursor:pointer"><title>Hoot</title>
@@ -1946,7 +1947,7 @@ window.addEventListener('resize',fitMirrors);setTimeout(fitMirrors,0);
 /* tacklebox glovebox */
 let gbOpen=false,gbK=1;
 act($('gbBtn'),()=>{gbOpen=!gbOpen;$('gbBtn').setAttribute('aria-pressed',gbOpen);$('gbBtn').setAttribute('aria-label',gbOpen?'Close tacklebox':'Open tacklebox');
-  const c=$('gbBtnCap');c.setAttribute('transform','translate(0 -2)');setTimeout(()=>c.removeAttribute('transform'),160)});
+  [$('gbBtnCap'),$('gbPush')].forEach(c=>{c.setAttribute('transform','translate(0 -2)');setTimeout(()=>c.removeAttribute('transform'),160)})});
 /* shotgun blast */
 let sgCtx=null;
 function shotgun(){

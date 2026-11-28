@@ -425,7 +425,7 @@ code{background:rgba(0,0,0,.25);padding:1px 6px;border-radius:5px;overflow-wrap:
       <g id="wxRain">
         <path d="M84 16 C84 16 73 30 73 37 a11 11 0 0 0 22 0 C95 30 84 16 84 16Z" fill="#3ec8ff" filter="url(#glow)" opacity=".9"/>
         <text x="104" y="30" fill="#3ec8ff" opacity=".75" font-family="Barlow Condensed,sans-serif" font-weight="600" font-size="15">RAIN TODAY</text><text id="rainDay" x="104" y="52" fill="#3ec8ff" filter="url(#glow)" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="20">—</text>
-        <text x="232" y="30" fill="#3ec8ff" opacity=".75" font-family="Barlow Condensed,sans-serif" font-weight="600" font-size="15">RATE</text><text id="rainRate" x="232" y="52" fill="#3ec8ff" filter="url(#glow)" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="20">—</text>
+        <text x="232" y="30" fill="#3ec8ff" opacity=".75" font-family="Barlow Condensed,sans-serif" font-weight="600" font-size="15">CONDITIONS</text><text id="condTxt" x="232" y="52" fill="#3ec8ff" filter="url(#glow)" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="20">—</text>
       </g>
       <g id="wxBolt">
         <path id="boltIcon" d="M920 14 L903 40 H915 L909 60 L929 30 H917 L925 14Z" fill="#ff2bd6" filter="url(#glow)" opacity=".45"/>
@@ -1292,6 +1292,8 @@ function showTemp(){if(tempF==null)return;$('tempTxt').textContent=unit==='kmh'?
 function setTemperature(f){tempF=+f;showTemp()}
 window.setTemperature=setTemperature;
 let ltLast=null;
+function setConditions(t){const v=String(t||'').trim().toUpperCase().slice(0,24),el=$('condTxt');el.textContent=v||'—';el.setAttribute('font-size',v.length>18?'15':v.length>14?'17':'20');el.removeAttribute('textLength');try{if(el.getComputedTextLength&&el.getComputedTextLength()>180){el.setAttribute('textLength','180');el.setAttribute('lengthAdjust','spacingAndGlyphs')}}catch(e){}}
+window.setConditions=setConditions;
 function setRain(dayIn,rateInHr){if(dayIn!=null)$('rainDay').textContent=`${(+dayIn).toFixed(2)} IN`;if(rateInHr!=null)$('rainRate').textContent=`${(+rateInHr).toFixed(2)} IN/HR`}
 function setLightning(count3h,lastMi,lastEpochSec){
   $('ltCount').textContent=`${count3h||0}`;
@@ -2228,6 +2230,7 @@ async function pollTempest(){
     if(j.latitude!=null&&j.longitude!=null){SITE.lat=+j.latitude;SITE.lon=+j.longitude;sky();dayEvents()}
     const MS=2.236936;
     if(o.air_temperature!=null)setTemperature(o.air_temperature*9/5+32);
+    if(j.conditions)setConditions(j.conditions);
     if(o.precip_accum_local_day!=null)setRain(o.precip_accum_local_day/25.4,o.precip!=null?o.precip*60/25.4:null);
     if(o.lightning_strike_count_last_3hr!=null)setLightning(o.lightning_strike_count_last_3hr,o.lightning_strike_last_distance!=null?o.lightning_strike_last_distance*0.621371:null,o.lightning_strike_last_epoch||null);
     if(o.wind_direction!=null)setDirection(o.wind_direction);

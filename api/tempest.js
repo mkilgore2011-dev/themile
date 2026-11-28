@@ -59,6 +59,12 @@ module.exports = async (req, res) => {
         }
       } catch (e) { /* leave obs empty */ }
     }
+    // Current conditions text ("Clear", "Partly Cloudy", "Rain Likely"...) from Tempest's forecast service
+    let conditions = null, icon = null;
+    try {
+      const fr = await fetch(`https://swd.weatherflow.com/swd/rest/better_forecast?station_id=${encodeURIComponent(station)}&token=${encodeURIComponent(token)}&units_temp=f&units_wind=mph&units_pressure=inhg&units_precip=in&units_distance=mi`, { signal: AbortSignal.timeout(8000) });
+      if (fr.ok) { const fj = await fr.json(); const cc = fj && fj.current_conditions; if (cc) { conditions = cc.conditions || null; icon = cc.icon || null; } }
+    } catch (e) { /* conditions are optional */ }
     const out = {
       station_id: j.station_id,
       station_name: j.station_name,
@@ -70,6 +76,8 @@ module.exports = async (req, res) => {
       station_units: j.station_units,
       obs,
       stale,
+      conditions,
+      icon,
     };
     // Let Vercel's edge cache share one Tempest call across all visitors for ~a minute.
     res.setHeader('Cache-Control', 'public, max-age=30, s-maxage=55, stale-while-revalidate=120');

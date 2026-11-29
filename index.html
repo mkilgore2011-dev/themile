@@ -1405,7 +1405,12 @@ rAudM.addEventListener('error',()=>{if(rEl===rAudM)rFail(rAudM)});
 rAud.addEventListener('error',()=>{if(rEl===rAud)rFail(rAud)});
 [rAud,rAudM].forEach(el=>{el.addEventListener('playing',()=>{if(el===rEl){rPlaying=true;rTried=rTried.filter(u=>u!==rCur)}});el.addEventListener('pause',()=>{if(el===rEl)rPlaying=false});el.addEventListener('waiting',()=>{if(el===rEl)rPlaying=false})});
 /* real VU levels from the metered stream, in VU dB (0 VU ≈ -18 dBFS) */
-function rMeter(){if(!(rPlaying&&rEl===rAudM&&rAnL))return null;const lv=[rAnL,rAnR].map(a=>{a.getFloatTimeDomainData(rBuf);let s=0;for(let i=0;i<rBuf.length;i++)s+=rBuf[i]*rBuf[i];const rms=Math.sqrt(s/rBuf.length);return rms>0?20*Math.log10(rms)+18:-60});
+var rSilentSince=0;
+function rMeter(){if(!(rPlaying&&rEl===rAudM&&rAnL)){rSilentSince=0;return null}let peak=0;const lv=[rAnL,rAnR].map(a=>{if(a.getFloatTimeDomainData)a.getFloatTimeDomainData(rBuf);else{const b=new Uint8Array(rBuf.length);a.getByteTimeDomainData(b);for(let i=0;i<b.length;i++)rBuf[i]=(b[i]-128)/128}let s=0;for(let i=0;i<rBuf.length;i++)s+=rBuf[i]*rBuf[i];const rms=Math.sqrt(s/rBuf.length);peak=Math.max(peak,rms);return rms>0?20*Math.log10(rms)+18:-60});
+  // Some browsers (Safari on iPhone especially) pass a live stream through Web Audio as pure silence.
+  // If the metered player reads exactly zero for a few seconds while "playing", replay that station
+  // through the plain player so it's heard, and simulate the meters instead.
+  const now=performance.now();if(peak<1e-6){if(!rSilentSince)rSilentSince=now;else if(now-rSilentSince>2500&&rCur){rNoCors[rCur]=true;rSilentSince=0;const u=rCur;rCur='';rStop(rAudM);radioAudio();console.info('Live levels unavailable here; playing unmetered:',u)}return null}rSilentSince=0;
   return lv.map(d=>Math.max(-40,Math.min(3,d+(vol-4)*3)))}
 function radioWake(){if(!rOn){rOn=true;rStatic()}radioAudio()}
 ['kVol','kTune'].forEach(id=>$(id).addEventListener('click',radioWake));

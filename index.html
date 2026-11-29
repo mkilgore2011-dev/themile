@@ -389,10 +389,10 @@ code{background:rgba(0,0,0,.25);padding:1px 6px;border-radius:5px;overflow-wrap:
         <circle cx="1034" cy="312" r="43" fill="none" stroke="#2a2d30" stroke-width="2"/>
       </g></g>
       <rect x="494" y="30" width="12" height="24" rx="4" fill="url(#frameG)"/>
-      <rect x="378" y="50" width="244" height="54" rx="27" fill="url(#frameG)"/>
-      <rect x="386" y="57" width="228" height="40" rx="20" fill="#0c1124"/>
-      <path d="M396 66 C446 58 548 60 604 62 L604 70 C548 66 446 66 396 72Z" fill="#fff" opacity=".06"/>
-      <clipPath id="mirrorClip"><rect x="386" y="57" width="228" height="40" rx="20"/></clipPath>
+      <rect x="395" y="50" width="210" height="54" rx="27" fill="url(#frameG)"/>
+      <rect x="403" y="57" width="194" height="40" rx="20" fill="#0c1124"/>
+      <path d="M413 66 C455 58 541 60 587 62 L587 70 C541 66 455 66 413 72Z" fill="#fff" opacity=".06"/>
+      <clipPath id="mirrorClip"><rect x="403" y="57" width="194" height="40" rx="20"/></clipPath>
       <g clip-path="url(#mirrorClip)"><g id="ticker" text-anchor="middle" font-family="Barlow Condensed,sans-serif"></g></g>
       <g id="rosary" role="button" tabindex="0" aria-label="Cross: show Matthew 4:19" style="cursor:pointer"><title>Matthew 4:19</title>
         <rect x="486" y="100" width="28" height="90" fill="transparent"/>
@@ -1258,7 +1258,7 @@ function dayEvents(){
   const nm=age<1.85?'NEW MOON':age<5.54?'WAXING CRESCENT':age<9.23?'FIRST QUARTER':age<12.92?'WAXING GIBBOUS':age<16.61?'FULL MOON':age<20.3?'WANING GIBBOUS':age<23.99?'LAST QUARTER':age<27.68?'WANING CRESCENT':'NEW MOON';
   TICK=[['SUNRISE',fmt(S.rise)],['SUNSET',fmt(S.set)],['DAYLIGHT',dl],['MOONRISE',fmt(M.rise)],['MOON OVERHEAD',fmt(M.max)],['MOONSET',fmt(M.set)],['MOON UNDERFOOT',fmt(M.min)],[nm,`${Math.round(k*100)}% LIT`]];
   const rows=[...TICK,TICK[0]];
-  $('ticker').innerHTML=rows.map((r,i)=>`<text x="500" y="${83+i*40}"><tspan font-size="11" font-weight="600" fill="#3ec8ff" opacity=".8">${r[0]}</tspan><tspan dx="6" font-size="18" font-weight="700" fill="#3ec8ff" filter="url(#glow)">${r[1]}</tspan></text>`).join('');
+  $('ticker').innerHTML=rows.map((r,i)=>`<text x="500" y="${83+i*40}"><tspan font-size="12" font-weight="600" fill="#3ec8ff" opacity=".8">${r[0]}</tspan><tspan dx="8" font-size="19" font-weight="700" fill="#3ec8ff" filter="url(#glow)">${r[1]}</tspan></text>`).join('');
 }
 let TICK=[],tickT=0;
 function ticker(dt){
